@@ -49,3 +49,6 @@ __pycache__/
 # AI tool working directories
 .agents/
 .codex/
+
+# AI tool config
+CLAUDE.md
