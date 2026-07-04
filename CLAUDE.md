@@ -40,6 +40,10 @@
 - Respect `prefers-reduced-motion` on every animated element.
 - Stagger lists at 40–60ms.
 
+## Commits
+- Do not add "Co-authored-by: Claude" or any AI/Claude attribution trailer to commit messages. Commit messages should contain only the message itself.
+- Use Conventional Commits prefixes (feat, fix, chore, refactor, docs). One concern per commit; do not bundle unrelated changes.
+
 ## Sections on the homepage
 1. Hero — Name, subhead, status line with pulsing "Available for Summer 2026 internships" dot, a live local clock (visitor's timezone), two CTAs. Animated background and a cursor effect to be layered in AFTER the static hero is approved.
 2. About — 3-4 sentences carrying the warm/human voice (curiosity, puzzles, sports, working out, finding hole-in-the-wall food spots). Possibly a small photo.
