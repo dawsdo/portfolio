@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import SelectedWork, { type ProjectCard, type Metric } from "@/components/SelectedWork";
 
-const PROJECT_ORDER = ["drone", "seizure-diary", "cloud-files"] as const;
+const PROJECT_ORDER = ["collision-cv", "seizure-diary", "cloud-files", "drone"] as const;
 
 type RawSegment = { text: string; emphasis?: boolean };
 type RawProject = {

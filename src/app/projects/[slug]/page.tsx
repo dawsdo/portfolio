@@ -14,9 +14,10 @@ type ProjectMeta = {
   metrics: string;
   description: string;
   status: "published" | "stub";
+  repo?: string;
 };
 
-const PROJECT_ORDER = ["drone", "seizure-diary", "cloud-files"] as const;
+const PROJECT_ORDER = ["collision-cv", "seizure-diary", "cloud-files", "drone"] as const;
 
 function isValidMeta(value: unknown): value is ProjectMeta {
   if (!value || typeof value !== "object") return false;
@@ -29,7 +30,8 @@ function isValidMeta(value: unknown): value is ProjectMeta {
     Array.isArray(v.tags) &&
     typeof v.metrics === "string" &&
     typeof v.description === "string" &&
-    (v.status === "published" || v.status === "stub")
+    (v.status === "published" || v.status === "stub") &&
+    (v.repo === undefined || typeof v.repo === "string")
   );
 }
 
@@ -180,6 +182,16 @@ export default async function ProjectPage({ params }: Props) {
             </li>
           ))}
         </ul>
+        {meta.repo && (
+          <a
+            href={meta.repo}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-sm text-sm text-ink-subtle transition-colors duration-200 ease-linear-out hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus"
+          >
+            View repo ↗
+          </a>
+        )}
       </header>
 
       {/* Divider */}

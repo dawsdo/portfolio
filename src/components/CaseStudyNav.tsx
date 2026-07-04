@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { CaseStudyNavLink } from "./CaseStudyNavLink";
 
-const PROJECT_SLUGS = ["drone", "seizure-diary", "cloud-files"] as const;
+const PROJECT_SLUGS = ["collision-cv", "seizure-diary", "cloud-files", "drone"] as const;
 type Slug = (typeof PROJECT_SLUGS)[number];
 
 type Meta = {

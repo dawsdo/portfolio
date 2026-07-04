@@ -1,0 +1,28 @@
+Collision CV Web is a real-time computer vision application that identifies moving objects in video, tracks them across frames, and estimates whether any two are on course to collide. It runs real YOLOv8 detection across three input paths — image upload, video upload, and live webcam — and layers a hand-built tracking-and-collision pipeline on top of the raw detections.
+
+The interesting part isn't the detection itself — that's a well-trodden model call. It's everything built on top: turning a stream of independent per-frame boxes into persistent tracked objects with estimated motion, and using that motion to distinguish a genuine collision risk from two things that merely happen to be near each other.
+
+## The problem
+
+An object detector answers one question per frame: what is where, right now? It has no memory. The car in frame 10 and the same car in frame 11 are, as far as the model knows, unrelated boxes. That's not enough to reason about collisions — collision is inherently about motion over time: two objects approaching each other, and how soon they would meet.
+
+So the work was building the layers detection does not provide: identity across frames, motion estimation, and a notion of closing risk.
+
+## How it works
+
+- **Detection** — YOLOv8 runs inference on each frame, returning bounding boxes for vehicles and people.
+- **Tracking (IoU matching)** — To give objects persistent identities, each new detection is matched to existing tracks by Intersection-over-Union — the overlap between bounding boxes. An object barely moves between consecutive frames, so its box overlaps heavily with its previous position; a greedy highest-overlap match links them and carries the ID forward.
+- **Motion prediction (Kalman filter)** — IoU matching alone breaks when an object moves fast or is briefly occluded. To fix this, each track carries a Kalman filter estimating position and velocity — predicting where an object should be before matching, then correcting against the actual detection. This is a from-scratch SORT-style tracker, and the velocity it produces is what makes collision estimation possible.
+- **Proximity** — With stable IDs and positions, the system checks every pair of tracked objects each frame and flags those that are close, using both center distance and the gap between box edges.
+- **Collision risk (time-to-contact)** — Proximity alone is noisy — two parked cars are close but not a risk. The final stage uses tracked velocities to compute closing speed: the relative velocity of a pair projected onto the line between them. Objects moving in parallel contribute zero closing speed and are correctly ignored; only pairs actually approaching are flagged, with a time-to-contact estimate determining urgency.
+
+## Honest limitations
+
+- **Image space, not real-world distance** — All proximity and time-to-contact math is in pixels. Because of perspective, two objects that look close in the image may be far apart in reality. True metric distance would require camera calibration or depth estimation.
+- **Linear motion projection** — The collision estimate assumes constant-velocity, straight-line motion. Real vehicles accelerate and turn, so this is a first-order estimate valid over short horizons — not a physics simulation.
+
+These define the honest scope of the project; extending toward metric distance and non-linear motion is the natural next direction.
+
+## What I took from it
+
+The detection was the easy part. The engineering was in the layers on top — and in building the tracker and collision logic from scratch rather than importing them, so I understand every step: why IoU matching alone is not enough, what a Kalman filter actually buys you, and why closing speed rather than raw proximity is the right signal for collision risk.

@@ -1,0 +1,16 @@
+{
+  "slug": "collision-cv",
+  "title": "Collision CV Web",
+  "dates": "May 2026 – July 2026",
+  "context": "Personal project",
+  "tags": ["Computer Vision", "Python", "YOLOv8", "React", "TypeScript"],
+  "metrics": "3 input paths · 5-stage pipeline · From-scratch Kalman + IoU tracker",
+  "metricsSegments": [
+    [{ "text": "3", "emphasis": true }, { "text": " input paths" }],
+    [{ "text": "5-stage", "emphasis": true }, { "text": " pipeline" }],
+    [{ "text": "From-scratch Kalman + IoU tracker" }]
+  ],
+  "description": "A real-time computer vision pipeline that detects, tracks, and estimates collision risk between moving objects in video — built from scratch",
+  "status": "published",
+  "repo": "https://github.com/dawsdo/collision-cv-web"
+}

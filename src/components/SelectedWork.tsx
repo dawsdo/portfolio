@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { Activity, Cloud, FileText, RadioTower } from "lucide-react";
+import { Activity, Cloud, Crosshair, FileText, RadioTower } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -148,6 +148,34 @@ function CloudFilesPreview() {
   );
 }
 
+function CollisionCVPreview() {
+  return (
+    <div className="relative h-full min-h-[220px] overflow-hidden rounded-lg bg-canvas p-4">
+      <div className="relative flex h-full flex-col justify-between rounded-md border border-hairline bg-surface-1/80 p-4">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-2 rounded-md border border-hairline bg-surface-2 px-2.5 py-1 text-[11px] text-ink-muted">
+            <Crosshair size={13} strokeWidth={1.75} />
+            Tracking
+          </span>
+          <span className="font-mono text-[11px] text-ink-lavender">risk: med</span>
+        </div>
+
+        <div className="relative mx-auto aspect-video w-full max-w-[280px] rounded-md border border-hairline bg-surface-2">
+          <div className="absolute left-[12%] top-[30%] h-[30%] w-[26%] rounded-sm border border-primary" />
+          <div className="absolute right-[14%] top-[22%] h-[34%] w-[26%] rounded-sm border border-primary-hover" />
+          <div className="absolute left-[38%] right-[40%] top-[42%] h-px border-t border-dashed border-hairline-strong" />
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 text-center font-mono text-[10px] text-ink-subtle">
+          <span className="rounded-md bg-surface-2 px-2 py-1">detect</span>
+          <span className="rounded-md bg-surface-2 px-2 py-1">track</span>
+          <span className="rounded-md bg-surface-2 px-2 py-1">risk</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProjectPreview({ slug }: { slug: string }) {
   if (slug === "drone") {
     return <DronePreview />;
@@ -155,6 +183,10 @@ function ProjectPreview({ slug }: { slug: string }) {
 
   if (slug === "seizure-diary") {
     return <SeizureDiaryPreview />;
+  }
+
+  if (slug === "collision-cv") {
+    return <CollisionCVPreview />;
   }
 
   return <CloudFilesPreview />;
