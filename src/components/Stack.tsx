@@ -2,22 +2,9 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { LANGUAGES, FRAMEWORKS_AND_TOOLS } from "@/data/skills";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-const ROW1 = ["Python", "TypeScript", "Go", "OCaml", "C++", "Java", "SQL", "HTML/CSS"];
-const ROW2 = [
-  "React",
-  "Next.js",
-  "Flask",
-  "AWS",
-  "Docker",
-  "PostgreSQL",
-  "Prisma",
-  "YOLOv8",
-  "OpenCV",
-  "Pandas",
-];
 
 function MarqueeRow({
   items,
@@ -90,8 +77,8 @@ export default function Stack() {
         onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
       >
         <div className="flex flex-col gap-4">
-          <MarqueeRow items={ROW1} direction="ltr" playState={playState} />
-          <MarqueeRow items={ROW2} direction="rtl" playState={playState} />
+          <MarqueeRow items={LANGUAGES} direction="ltr" playState={playState} />
+          <MarqueeRow items={FRAMEWORKS_AND_TOOLS} direction="rtl" playState={playState} />
         </div>
       </div>
     </section>
