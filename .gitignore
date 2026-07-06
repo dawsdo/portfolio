@@ -52,6 +52,10 @@ __pycache__/
 
 # AI tool config
 CLAUDE.md
+MASCOT.md
+
+# Mascot reference images (found imagery — style reference only, never shipped)
+design-refs/
 
 # Private notes
 NOTES.local.md
