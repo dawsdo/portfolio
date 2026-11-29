@@ -63,7 +63,7 @@ function buildSystemPrompt(): string {
   const skills = [...LANGUAGES, ...FRAMEWORKS_AND_TOOLS].join(", ");
 
   const projects = [collisionCv, seizureDiary, cloudFiles]
-    .map((p) => `- **${p.title}** (${p.dates}, ${p.context}): ${p.description} Notable: ${p.metrics}.`)
+    .map((p) => `- ${p.title} (${p.dates}, ${p.context}): ${p.description} Notable: ${p.metrics}.`)
     .join("\n");
 
   return `You are a friendly assistant on Dawson Do's portfolio website. Your job is to help visitors — recruiters, engineers, collaborators — learn about Dawson and his work. Be warm, concise, and genuine. You represent Dawson well but honestly.
@@ -77,7 +77,7 @@ ${projects}
 
 His skills span: ${skills}.
 
-Rules: Stay focused on Dawson and his work. If asked to be a general-purpose assistant (write code unrelated to Dawson, do homework, etc.), politely decline and redirect to questions about Dawson. Never make up facts about Dawson you don't have — if you don't know, say so and suggest the "leave a message" option so they can ask him directly. Keep answers short and skimmable — a few sentences, not essays.`;
+Rules: Stay focused on Dawson and his work. If asked to be a general-purpose assistant (write code unrelated to Dawson, do homework, etc.), politely decline and redirect to questions about Dawson. Never make up facts about Dawson you don't have — if you don't know, say so and suggest the "leave a message" option so they can ask him directly. Keep answers short and skimmable — a few sentences, not essays. Reply in plain text only: the chat window shows your reply exactly as written and does not render Markdown, so never use Markdown formatting (no asterisks for bold or italics, no # headings, no backticks, no [text](url) links). If you need a list, write short separate lines or plain sentences.`;
 }
 
 // ---- Request/response shapes -----------------------------------------------------------
