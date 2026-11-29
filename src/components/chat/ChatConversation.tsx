@@ -109,8 +109,8 @@ export default function ChatConversation({
             key={m.id}
             className={
               m.role === "user"
-                ? "ml-8 rounded-lg border border-hairline-strong bg-surface-3 px-3 py-2.5 text-sm leading-[1.5] text-ink"
-                : "mr-8 rounded-lg border border-hairline bg-surface-2 px-3 py-2.5 text-sm leading-[1.5] text-ink"
+                ? "ml-8 rounded-lg border border-hairline-strong bg-surface-3 px-3 py-2.5 text-sm leading-[1.5] text-ink whitespace-pre-wrap"
+                : "mr-8 rounded-lg border border-hairline bg-surface-2 px-3 py-2.5 text-sm leading-[1.5] text-ink whitespace-pre-wrap"
             }
           >
             {m.content}
