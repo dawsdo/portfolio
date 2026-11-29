@@ -34,8 +34,10 @@ post-hydration random quote in `src/components/Contact.tsx`).
   store only if traffic ever justifies it). Its system prompt is assembled at request
   time from `src/data/*.ts` and `content/projects/*.json` so it can't drift from the
   site.
-- `src/data/` — single sources of truth (`skills.ts`, `profile.ts`) shared by UI
-  components and the chatbot prompt. Add new bio/stack facts HERE, not inline.
+- `src/data/` — single sources of truth (`skills.ts`, `profile.ts`, `projects.ts`)
+  shared by UI components and the chatbot prompt. Add new bio/stack facts HERE, not
+  inline. `projects.ts` holds the case-study slug list/order; adding a project means
+  adding its slug there plus `content/projects/<slug>.json` + `.mdx`.
 - `content/projects/*.json` + `.mdx` — project card data and case-study content.
 - `next.config.ts` — security headers (HSTS, X-Frame-Options DENY, nosniff,
   Referrer-Policy, Permissions-Policy). No CSP by design: Next inline scripts +
@@ -66,7 +68,7 @@ without checking those notes / asking Dawson first.
 
 | Pri | Item |
 |-----|------|
-| P1 | Dedupe `FORMSPREE_URL` (FeedbackWidget + LeaveMessageForm) and `PROJECT_ORDER` (SelectedWorkSection + projects/[slug]) into shared modules |
+| P1 | Dedupe `FORMSPREE_URL` (FeedbackWidget + LeaveMessageForm) into a shared module (project slugs done: `src/data/projects.ts`) |
 | P1 | Shared `src/lib/motion.ts`: `EASE` constant (~9 copies) + reduced-motion fade-up setup (~6 copies) |
 | P1 | Root `metadataBase` + OpenGraph/Twitter metadata in layout.tsx (needs production domain) |
 | P2 | Extract duplicated focus-trap effect (FeedbackWidget, ChatPanel) into `src/hooks/useFocusTrap.ts` |

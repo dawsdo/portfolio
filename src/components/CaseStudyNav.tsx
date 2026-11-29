@@ -1,9 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { CaseStudyNavLink } from "./CaseStudyNavLink";
-
-const PROJECT_SLUGS = ["collision-cv", "seizure-diary", "cloud-files", "drone"] as const;
-type Slug = (typeof PROJECT_SLUGS)[number];
+import { PROJECT_SLUGS, type ProjectSlug } from "@/data/projects";
 
 type Meta = {
   slug: string;
@@ -36,7 +34,7 @@ function getNavMeta(slug: string): Meta | null {
 
 export function CaseStudyNav({ currentSlug }: { currentSlug: string }) {
   const n = PROJECT_SLUGS.length;
-  const idx = PROJECT_SLUGS.indexOf(currentSlug as Slug);
+  const idx = PROJECT_SLUGS.indexOf(currentSlug as ProjectSlug);
   if (idx === -1) return null;
 
   const prevSlug = PROJECT_SLUGS[(idx - 1 + n) % n];

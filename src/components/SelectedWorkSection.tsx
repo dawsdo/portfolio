@@ -1,8 +1,7 @@
 import fs from "fs";
 import path from "path";
 import SelectedWork, { type ProjectCard, type Metric } from "@/components/SelectedWork";
-
-const PROJECT_ORDER = ["collision-cv", "seizure-diary", "cloud-files", "drone"] as const;
+import { PROJECT_SLUGS } from "@/data/projects";
 
 type RawSegment = { text: string; emphasis?: boolean };
 type RawProject = {
@@ -32,7 +31,7 @@ function readProject(slug: string): ProjectCard | null {
 }
 
 export default function SelectedWorkSection() {
-  const projects = PROJECT_ORDER
+  const projects = PROJECT_SLUGS
     .map(readProject)
     .filter((p): p is ProjectCard => p !== null);
 

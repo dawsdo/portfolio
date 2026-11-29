@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { CaseStudyNav } from "@/components/CaseStudyNav";
+import { PROJECT_SLUGS } from "@/data/projects";
 
 type ProjectMeta = {
   slug: string;
@@ -16,8 +17,6 @@ type ProjectMeta = {
   status: "published" | "stub";
   repo?: string;
 };
-
-const PROJECT_ORDER = ["collision-cv", "seizure-diary", "cloud-files", "drone"] as const;
 
 function isValidMeta(value: unknown): value is ProjectMeta {
   if (!value || typeof value !== "object") return false;
@@ -125,7 +124,7 @@ type Props = {
 };
 
 export function generateStaticParams() {
-  return PROJECT_ORDER.map((slug) => ({ slug }));
+  return PROJECT_SLUGS.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
