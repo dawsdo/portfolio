@@ -55,7 +55,7 @@ const CONTACTS = [
   },
 ];
 
-export default function Contact() {
+export default function Contact({ year }: { year: number }) {
   const prefersReducedMotion = useReducedMotion();
   const [quoteIndex, setQuoteIndex] = useState(0);
 
@@ -130,7 +130,7 @@ export default function Contact() {
           {QUOTES[quoteIndex].attribution}
         </p>
         <p className="mt-8 font-mono text-xs text-ink-tertiary">
-          &copy; 2026 Dawson Do. Built in Birmingham, probably learning something new right now.
+          &copy; {year} Dawson Do. Built in Birmingham, probably learning something new right now.
           <span
             aria-hidden="true"
             className="hidden sm:inline-flex items-center align-middle ml-2"

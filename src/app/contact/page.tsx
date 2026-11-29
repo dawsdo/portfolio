@@ -9,7 +9,9 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <main>
-      <Contact />
+      {/* Computed on the server (at build time for this static page) and passed down so
+          the client component hydrates with the same value — no build-vs-visitor mismatch. */}
+      <Contact year={new Date().getFullYear()} />
     </main>
   );
 }
