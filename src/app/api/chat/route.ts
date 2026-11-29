@@ -56,9 +56,7 @@ function clientIp(req: NextRequest): string {
 // ---- System prompt -------------------------------------------------------------------
 // Built at request time from the site's own data files (src/data/skills.ts,
 // content/projects/*.json) so it can never drift out of sync with what's actually on the
-// site. The drone project (content/projects/drone.json) is intentionally excluded — its
-// metrics are flagged in NOTES.local.md as not yet defensible, so the bot doesn't repeat
-// them until that's resolved.
+// site. The drone project (content/projects/drone.json) is intentionally excluded.
 function buildSystemPrompt(): string {
   const skills = [...LANGUAGES, ...FRAMEWORKS_AND_TOOLS].join(", ");
 
