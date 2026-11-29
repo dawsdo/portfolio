@@ -68,7 +68,7 @@ export default function LeaveMessageForm({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
       <p className="text-sm leading-[1.5] text-ink-subtle">
-        Leave Dawson a direct message — he'll see it even if the bot couldn't help.
+        Leave Dawson a direct message — he’ll see it even if the bot couldn’t help.
       </p>
 
       <textarea
@@ -97,7 +97,7 @@ export default function LeaveMessageForm({ onBack }: { onBack: () => void }) {
       />
 
       {status === "error" && (
-        <p className="text-xs text-ink-tertiary">Couldn't send — try again?</p>
+        <p className="text-xs text-ink-tertiary">Couldn’t send — try again?</p>
       )}
 
       <div className="flex gap-2">

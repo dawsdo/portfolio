@@ -60,6 +60,9 @@ export default function Contact() {
   const [quoteIndex, setQuoteIndex] = useState(0);
 
   useEffect(() => {
+    // Picking the random quote during render would mismatch the server-rendered HTML,
+    // so it has to happen post-hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuoteIndex(Math.floor(Math.random() * QUOTES.length));
   }, []);
 

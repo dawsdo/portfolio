@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
@@ -53,10 +53,10 @@ export default function FeedbackWidget() {
     } catch {}
   };
 
-  const dismiss = () => {
+  const dismiss = useCallback(() => {
     setSessionDismissed();
     setState("idle");
-  };
+  }, []);
 
   // Watch for user scrolling past the #work section; fall back to 60% page scroll on pages without it
   useEffect(() => {
@@ -104,7 +104,7 @@ export default function FeedbackWidget() {
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [state]);
+  }, [state, dismiss]);
 
   // Auto-focus textarea when form expands
   useEffect(() => {

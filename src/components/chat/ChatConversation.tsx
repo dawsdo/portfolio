@@ -99,7 +99,7 @@ export default function ChatConversation({
       <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
         {messages.length === 0 && (
           <div className="rounded-lg border border-hairline bg-surface-2 px-3 py-2.5 text-sm leading-[1.5] text-ink-subtle">
-            Hey — ask me anything about Dawson's background, projects, or what he's looking
+            Hey — ask me anything about Dawson’s background, projects, or what he’s looking
             for right now.
           </div>
         )}
@@ -121,8 +121,8 @@ export default function ChatConversation({
 
         {atCap && (
           <div className="rounded-lg border border-hairline bg-surface-2 px-3 py-2.5 text-xs leading-[1.5] text-ink-tertiary">
-            This conversation's gotten pretty long — leave Dawson a direct message and
-            he'll follow up.
+            This conversation’s gotten pretty long — leave Dawson a direct message and
+            he’ll follow up.
           </div>
         )}
       </div>
