@@ -2,13 +2,14 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
+import { GRADUATION, INTERNSHIP_TARGET } from "@/data/profile";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 const COPY = [
   "I'm a CS student at UAB studying systems, the cloud, and applied ML, still chasing the same question I had at seven, staring at a screen of assembly code on the family computer and wondering what on earth it was.",
   "Soccer taught me most of what isn't on the resume: how to be sociable, how to get out of my comfort zone, and how to take steps toward caring for myself and my future when it feels uncertain.",
-  "Right now that future looks like exploring GPU-accelerated computing for data science and ML workflows, and finding a Summer 2026 software engineering internship.",
+  `Right now that future looks like exploring GPU-accelerated computing for data science and ML workflows, graduating ${GRADUATION}, and looking for ${INTERNSHIP_TARGET}.`,
 ];
 
 export default function About() {

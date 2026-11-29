@@ -1,7 +1,7 @@
 {
   "slug": "seizure-diary",
   "title": "Seizure Diary Platform",
-  "dates": "Jan 2026 – Apr 2026",
+  "dates": "Jan 2026 – Present",
   "context": "Personal project",
   "tags": ["Next.js", "React", "PostgreSQL", "Prisma", "OAuth 2.0"],
   "metrics": "Per-user data isolation · Type-safe schemas · OAuth 2.0",
