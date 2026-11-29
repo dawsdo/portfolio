@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { PROJECT_SLUGS } from "@/data/projects";
+import { splitProjectLinks } from "./linkify";
 import type { ChatMessage } from "./types";
 
 const MAX_MESSAGES = 24; // mirrors the server-side cap in src/app/api/chat/route.ts
@@ -113,7 +116,21 @@ export default function ChatConversation({
                 : "mr-8 rounded-lg border border-hairline bg-surface-2 px-3 py-2.5 text-sm leading-[1.5] text-ink whitespace-pre-wrap"
             }
           >
-            {m.content}
+            {m.role === "assistant"
+              ? splitProjectLinks(m.content, PROJECT_SLUGS).map((part, i) =>
+                  part.kind === "link" ? (
+                    <Link
+                      key={i}
+                      href={part.href}
+                      className="rounded-sm text-primary-hover underline underline-offset-2 transition-colors duration-200 ease-linear-out hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-focus"
+                    >
+                      {part.text}
+                    </Link>
+                  ) : (
+                    part.text
+                  )
+                )
+              : m.content}
           </div>
         ))}
 

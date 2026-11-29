@@ -16,6 +16,7 @@ npm run dev        # dev server on :3000
 npm run build      # production build
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint (flat config, eslint-config-next)
+npm test           # node:test unit tests (src/**/*.test.mjs; Node strips TS types on import)
 pre-commit run --all-files   # gitleaks + hygiene + tsc + eslint
 ```
 
