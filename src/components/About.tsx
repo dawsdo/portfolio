@@ -3,8 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { GRADUATION, INTERNSHIP_TARGET } from "@/data/profile";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { EASE_OUT } from "@/lib/motion";
 
 const COPY = [
   "I'm a CS student at UAB studying systems, the cloud, and applied ML, still chasing the same question I had at seven, staring at a screen of assembly code on the family computer and wondering what on earth it was.",
@@ -21,7 +20,7 @@ export default function About() {
   const inView = { opacity: 1, y: 0 };
   const t = (delay: number) => ({
     duration: 0.4,
-    ease: EASE,
+    ease: EASE_OUT,
     delay: prefersReducedMotion ? 0 : delay,
   });
 

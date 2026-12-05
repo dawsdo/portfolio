@@ -1,5 +1,4 @@
-// Single source of truth for Dawson's stack — used by the Stack marquee (src/components/Stack.tsx)
-// and injected into the chatbot's system prompt (src/app/api/chat/route.ts) so the two never drift.
+// Single source of truth for Dawson's stack — used by the Stack section (src/components/Stack.tsx).
 
 export const LANGUAGES = [
   "Python",

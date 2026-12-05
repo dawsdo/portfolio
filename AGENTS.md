@@ -44,9 +44,10 @@ post-hydration random quote in `src/components/Contact.tsx`).
   it before UI work. The Paper & Ink redesign replaces the old dark Linear-style design.
 - **Content**: CONTENT.md is the only source of facts. Never invent facts; if one is
   missing, leave a visible `[placeholder]`.
-- **Motion**: one easing curve `cubic-bezier(0.16, 1, 0.3, 1)`, 250ms default. Every
-  animated element respects `prefers-reduced-motion` (framer's `useReducedMotion()` or
-  a matchMedia guard) — this is a hard requirement, not a preference.
+- **Motion**: curves and durations per DESIGN.md, imported from `src/lib/motion.ts`
+  (never copy an easing constant). Every animated element respects
+  `prefers-reduced-motion` (framer's `useReducedMotion()` or a matchMedia guard) — this
+  is a hard requirement, not a preference.
 - **A11y**: WCAG AA minimum. Focus traps + focus restore on dialogs, `aria-hidden` on
   decorative SVGs, real `<button>`s, `next/image` with alt text. Preserve this bar.
 - **Secrets**: server-side only, via `.env.local` (gitignored). Never expose env values
@@ -58,9 +59,7 @@ post-hydration random quote in `src/components/Contact.tsx`).
 
 | Pri | Item |
 |-----|------|
-| P1 | Dedupe `FORMSPREE_URL` (FeedbackWidget + LeaveMessageForm) into a shared module (project slugs done: `src/data/projects.ts`) |
 | P1 | Shared `src/lib/motion.ts`: `EASE` constant (~9 copies) + reduced-motion fade-up setup (~6 copies) |
 | P1 | Root `metadataBase` + OpenGraph/Twitter metadata in layout.tsx (needs production domain) |
-| P2 | Extract duplicated focus-trap effect (FeedbackWidget, ChatPanel) into `src/hooks/useFocusTrap.ts` |
 | P2 | Content-Security-Policy-Report-Only experiment |
 | P2 | Optional CI (typecheck + lint + build) |

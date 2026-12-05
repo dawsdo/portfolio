@@ -1,294 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surface ladder — canvas → surface-4 */
-  --color-canvas: #010102;
-  --color-surface-1: #0a0a0d;
-  --color-surface-2: #111114;
-  --color-surface-3: #18191c;
-  --color-surface-4: #1f2024;
+  /* Paper & Ink — see DESIGN.md "Tokens". No other colors in UI chrome. */
+  --color-paper: #f3f1ea;
+  --color-card: #faf9f5;
+  --color-card-2: #edeae1;
+  --color-ink: #1b1a17;
+  --color-ink-2: #4a4843;
+  --color-muted: #6b6860;
+  --color-rule: #d8d3c7;
+  --color-rule-2: #b9b3a5;
+  --color-accent: #a8322a;
 
-  /* Hairlines */
-  --color-hairline: #23252a;
-  --color-hairline-strong: #2e3036;
-  --color-hairline-tertiary: #3a3c42;
-
-  /* Text */
-  --color-ink: #f7f8f8;
-  --color-ink-muted: #d0d6e0;
-  --color-ink-subtle: #8a8f98;
-  --color-ink-tertiary: #72767d;
-  --color-ink-lavender: #a5add9;
-
-  /* Brand */
-  --color-primary: #5e6ad2;
-  --color-primary-hover: #828fff;
-  --color-primary-focus: #5e69d1;
-
-  /* Semantic */
-  --color-success: #27a644;
-
-  /* Fonts */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
-
-  /* Motion — site-wide easing curve */
-  --ease-linear-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* Marquee scroll animations */
-  --animate-marquee-ltr: marquee-ltr 40s linear infinite;
-  --animate-marquee-rtl: marquee-rtl 50s linear infinite;
+  /* Fonts — next/font variables are set on <html> in layout.tsx */
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 html,
 body {
-  background-color: var(--color-canvas);
+  background-color: var(--color-paper);
   color: var(--color-ink);
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-attachment: fixed;
-}
-
-/* Status dot — core 9px with soft outer glow + slow breathing halo */
-.status-dot-core {
-  box-shadow: 0 0 8px rgba(39, 166, 68, 0.5);
-}
-
-@keyframes status-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.75;
-  }
-  70% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-.status-dot-ping {
-  animation: status-pulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .status-dot-ping {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-ltr,
-  .animate-marquee-rtl {
-    animation: none;
-  }
-}
-
-/* Marquee keyframes */
-@keyframes marquee-ltr {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
-}
-
-@keyframes marquee-rtl {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-/* Marquee utilities */
-.marquee-bg {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
-  background-size: 28px 28px;
-}
-
-.marquee-mask {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-}
-
-/* ── Pac-Man Easter egg (Contact copyright line) ──────────────────── */
-
-/* Rotation anchor: both jaws rotate around the circle center (7,7) in the 14×14 SVG */
-.pacman-jaw-top,
-.pacman-jaw-bottom {
-  transform-box: view-box;
-  transform-origin: 7px 7px;
-}
-
-.pacman-jaw-top    { animation: pacman-jaw-top    0.25s ease-in-out infinite; }
-.pacman-jaw-bottom { animation: pacman-jaw-bottom 0.25s ease-in-out infinite; }
-
-.pacman-mover {
-  animation: pacman-travel 7s linear infinite;
-  will-change: transform;
-}
-
-.pacman-dot-1 { animation: pacman-dot-1 7s linear infinite; }
-.pacman-dot-2 { animation: pacman-dot-2 7s linear infinite; }
-.pacman-dot-3 { animation: pacman-dot-3 7s linear infinite; }
-
-/* Travel: enter from off-screen left (-14px), exit off-screen right (110px),
-   pause 3s off-screen right before the next loop snaps back invisibly */
-@keyframes pacman-travel {
-  0%     { transform: translateX(-14px); }
-  57.14% { transform: translateX(110px); }
-  100%   { transform: translateX(110px); }
-}
-
-/* Mouth: 10° opening baked into path geometry; animation opens an additional 20° each jaw */
-@keyframes pacman-jaw-top {
-  0%, 100% { transform: rotate(0deg);  }
-  50%      { transform: rotate(-20deg); }
-}
-
-@keyframes pacman-jaw-bottom {
-  0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(20deg); }
-}
-
-/* Dot timing — Pac-Man starts at x=-14px, mouth (right edge) at x=0.
-   Dots at cx=28, 48, 68. Mouth reaches each when translateX=14, 34, 54.
-   Those land at ~13%, ~22%, ~31% of the 7s cycle. Dots reset at 57–59%
-   while Pac-Man is off-screen right. */
-@keyframes pacman-dot-1 {
-  0%, 13%    { opacity: 0.4; }
-  14.5%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-
-@keyframes pacman-dot-2 {
-  0%, 22%    { opacity: 0.4; }
-  23.5%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-
-@keyframes pacman-dot-3 {
-  0%, 31%    { opacity: 0.4; }
-  32.5%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-
-/* Reduced motion: static Pac-Man (mouth naturally open 10° via path geometry) + 1 dot */
-@media (prefers-reduced-motion: reduce) {
-  .pacman-mover                { animation: none; transform: translateX(0); }
-  .pacman-jaw-top,
-  .pacman-jaw-bottom           { animation: none; }
-  .pacman-dot-1                { animation: none; opacity: 0.4; }
-  .pacman-dot-2, .pacman-dot-3 { display: none; }
-}
-
-/* ── Pac-Man Mobile (full-width track, Contact section) ────────────── */
-
-/* Reuses .pacman-jaw-top / .pacman-jaw-bottom from the desktop section above */
-
-.pacman-mover-mobile {
-  animation: pacman-travel-mobile 7s linear infinite;
-  will-change: transform;
-}
-
-.pacman-dot-m1  { animation: pacman-dot-m1  7s linear infinite; }
-.pacman-dot-m2  { animation: pacman-dot-m2  7s linear infinite; }
-.pacman-dot-m3  { animation: pacman-dot-m3  7s linear infinite; }
-.pacman-dot-m4  { animation: pacman-dot-m4  7s linear infinite; }
-.pacman-dot-m5  { animation: pacman-dot-m5  7s linear infinite; }
-.pacman-dot-m6  { animation: pacman-dot-m6  7s linear infinite; }
-.pacman-dot-m7  { animation: pacman-dot-m7  7s linear infinite; }
-.pacman-dot-m8  { animation: pacman-dot-m8  7s linear infinite; }
-.pacman-dot-m9  { animation: pacman-dot-m9  7s linear infinite; }
-.pacman-dot-m10 { animation: pacman-dot-m10 7s linear infinite; }
-.pacman-dot-m11 { animation: pacman-dot-m11 7s linear infinite; }
-.pacman-dot-m12 { animation: pacman-dot-m12 7s linear infinite; }
-
-/* Same 4s travel + 3s pause cycle as desktop.
-   500px exit covers all phone widths; overflow-hidden clips at the screen edge. */
-@keyframes pacman-travel-mobile {
-  0%     { transform: translateX(-14px); }
-  57.14% { transform: translateX(500px); }
-  100%   { transform: translateX(500px); }
-}
-
-/* Dot timing: mouth at x=0 initially, dots at cx=30,60,...,360.
-   Mouth reaches dot at cx=D when translateX=D-14; as % of 7s = D/514*57.14 = D*0.1112%.
-   Each dot is 3.3% apart. Fade takes 1.5% (~100ms). Reset at 57–59% off-screen. */
-@keyframes pacman-dot-m1 {
-  0%, 3.3%   { opacity: 0.4; }
-  4.8%, 57%  { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m2 {
-  0%, 6.7%   { opacity: 0.4; }
-  8.2%, 57%  { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m3 {
-  0%, 10%    { opacity: 0.4; }
-  11.5%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m4 {
-  0%, 13.3%  { opacity: 0.4; }
-  14.8%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m5 {
-  0%, 16.7%  { opacity: 0.4; }
-  18.2%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m6 {
-  0%, 20%    { opacity: 0.4; }
-  21.5%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m7 {
-  0%, 23.3%  { opacity: 0.4; }
-  24.8%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m8 {
-  0%, 26.7%  { opacity: 0.4; }
-  28.2%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m9 {
-  0%, 30%    { opacity: 0.4; }
-  31.5%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m10 {
-  0%, 33.4%  { opacity: 0.4; }
-  34.9%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m11 {
-  0%, 36.7%  { opacity: 0.4; }
-  38.2%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-@keyframes pacman-dot-m12 {
-  0%, 40%    { opacity: 0.4; }
-  41.5%, 57% { opacity: 0;   }
-  59%, 100%  { opacity: 0.4; }
-}
-
-/* Reduced motion (mobile): static Pac-Man at left edge + 1 dot */
-@media (prefers-reduced-motion: reduce) {
-  .pacman-mover-mobile { animation: none; transform: translateX(0); }
-  .pacman-dot-m1       { animation: none; opacity: 0.4; }
-  .pacman-dot-m2,  .pacman-dot-m3,  .pacman-dot-m4,
-  .pacman-dot-m5,  .pacman-dot-m6,  .pacman-dot-m7,
-  .pacman-dot-m8,  .pacman-dot-m9,  .pacman-dot-m10,
-  .pacman-dot-m11, .pacman-dot-m12 { display: none; }
 }
 
 /* ── CaseStudyNav ─────────────────────────────────────────────────────── */

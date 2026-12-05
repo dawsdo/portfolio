@@ -4,8 +4,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, Cloud, Crosshair, FileText, RadioTower } from "lucide-react";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { EASE_OUT } from "@/lib/motion";
 
 export type MetricSegment = { text: string; emphasis?: boolean };
 export type Metric = MetricSegment[];
@@ -201,7 +200,7 @@ export default function SelectedWork({ projects }: Props) {
   const inView = { opacity: 1, y: 0 };
   const t = (delay: number) => ({
     duration: 0.4,
-    ease: EASE,
+    ease: EASE_OUT,
     delay: prefersReducedMotion ? 0 : delay,
   });
 

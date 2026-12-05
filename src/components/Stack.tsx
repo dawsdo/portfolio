@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { LANGUAGES, FRAMEWORKS_AND_TOOLS } from "@/data/skills";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { EASE_OUT } from "@/lib/motion";
 
 function MarqueeRow({
   items,
@@ -47,7 +46,7 @@ export default function Stack() {
   const inView = { opacity: 1, y: 0 };
   const t = (delay: number) => ({
     duration: 0.4,
-    ease: EASE,
+    ease: EASE_OUT,
     delay: prefersReducedMotion ? 0 : delay,
   });
   const viewport = { once: true, amount: 0.2 } as const;

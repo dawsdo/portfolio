@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
-import CursorEffects from "@/components/CursorEffects";
-import FeedbackWidget from "@/components/FeedbackWidget";
 import Nav from "@/components/Nav";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Variable font: `axes` (optical size) requires the full weight range, which covers
+// the 400/500/600 DESIGN.md uses.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
+  axes: ["opsz"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -29,13 +31,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full`}
+      className={`${newsreader.variable} ${jetbrainsMono.variable} h-full`}
     >
-      <body className="min-h-full bg-canvas text-ink antialiased">
+      <body className="min-h-full bg-paper font-serif text-ink antialiased">
         <Nav />
         {children}
-        <CursorEffects />
-        <FeedbackWidget />
       </body>
     </html>
   );

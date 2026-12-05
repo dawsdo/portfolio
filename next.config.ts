@@ -26,6 +26,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // The site is a single page now; old section routes keep working (308).
+  async redirects() {
+    return [
+      { source: "/about", destination: "/#about", permanent: true },
+      { source: "/experience", destination: "/#experience", permanent: true },
+      { source: "/contact", destination: "/#contact", permanent: true },
+      { source: "/projects", destination: "/#work", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

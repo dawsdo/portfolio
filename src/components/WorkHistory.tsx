@@ -1,8 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { EASE_OUT } from "@/lib/motion";
 
 type Entry = {
   role: string;
@@ -42,13 +41,16 @@ export default function WorkHistory() {
   const inView = { opacity: 1, y: 0 };
   const t = (delay: number) => ({
     duration: 0.4,
-    ease: EASE,
+    ease: EASE_OUT,
     delay: prefersReducedMotion ? 0 : delay,
   });
   const viewport = { once: true, amount: 0.2 } as const;
 
   return (
-    <section className="mx-auto max-w-[1280px] px-6 py-24 sm:px-10 sm:py-32 lg:px-16">
+    <section
+      id="experience"
+      className="mx-auto max-w-[1280px] px-6 py-24 sm:px-10 sm:py-32 lg:px-16"
+    >
       <motion.div
         initial={initial}
         whileInView={inView}
@@ -59,9 +61,9 @@ export default function WorkHistory() {
         <p className="mb-4 font-mono text-xs uppercase tracking-widest text-ink-tertiary">
           Experience
         </p>
-        <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-ink">
+        <h2 className="text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-ink">
           Work history
-        </h1>
+        </h2>
       </motion.div>
 
       <div className="mt-14 max-w-[640px]">
@@ -76,9 +78,9 @@ export default function WorkHistory() {
           >
             <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
               <div>
-                <h2 className="text-[22px] font-medium leading-[1.25] tracking-[-0.4px] text-ink">
+                <h3 className="text-[22px] font-medium leading-[1.25] tracking-[-0.4px] text-ink">
                   {entry.role}
-                </h2>
+                </h3>
                 <p className="mt-1 text-[15px] leading-[1.5] text-ink-muted">
                   {entry.org}
                 </p>

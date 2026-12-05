@@ -1,12 +1,9 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "@/components/Button";
-import HeroGlint from "@/components/HeroGlint";
-import Magnetic from "@/components/Magnetic";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { EASE_OUT } from "@/lib/motion";
 
 function LocalClock() {
   const [time, setTime] = useState<string | null>(null);
@@ -102,7 +99,6 @@ function StatusPill() {
 
 export default function Hero() {
   const prefersReducedMotion = useReducedMotion();
-  const nameRef = useRef<HTMLHeadingElement>(null);
 
   const initial = prefersReducedMotion
     ? { opacity: 1, y: 0 }
@@ -110,7 +106,7 @@ export default function Hero() {
   const animate = { opacity: 1, y: 0 };
   const t = (delay: number) => ({
     duration: 0.4,
-    ease: EASE,
+    ease: EASE_OUT,
     delay: prefersReducedMotion ? 0 : delay,
   });
 
@@ -138,7 +134,6 @@ export default function Hero() {
 
         <div className="relative mt-10">
           <motion.h1
-            ref={nameRef}
             initial={initial}
             animate={animate}
             transition={t(0.1)}
@@ -146,7 +141,6 @@ export default function Hero() {
           >
             Dawson Do
           </motion.h1>
-          <HeroGlint nameRef={nameRef} />
         </div>
 
         <motion.p
@@ -165,16 +159,12 @@ export default function Hero() {
           transition={t(0.2)}
           className="mt-10 flex flex-wrap items-center gap-3"
         >
-          <Magnetic>
-            <Button href="/projects" variant="primary">
-              View work
-            </Button>
-          </Magnetic>
-          <Magnetic>
-            <Button href="/contact" variant="secondary">
-              Get in touch
-            </Button>
-          </Magnetic>
+          <Button href="/#work" variant="primary">
+            View work
+          </Button>
+          <Button href="/#contact" variant="secondary">
+            Get in touch
+          </Button>
         </motion.div>
       </div>
     </section>

@@ -11,10 +11,10 @@ type HistoryEntry =
 
 const ROUTES = [
   { num: 1, name: "home",       path: "/",           label: "home",       external: false },
-  { num: 2, name: "about",      path: "/about",      label: "about",      external: false },
-  { num: 3, name: "projects",   path: "/projects",   label: "projects",   external: false },
-  { num: 4, name: "experience", path: "/experience", label: "experience", external: false },
-  { num: 5, name: "contact",    path: "/contact",    label: "contact",    external: false },
+  { num: 2, name: "about",      path: "/#about",     label: "about",      external: false },
+  { num: 3, name: "projects",   path: "/#work",      label: "projects",   external: false },
+  { num: 4, name: "experience", path: "/#experience", label: "experience", external: false },
+  { num: 5, name: "contact",    path: "/#contact",   label: "contact",    external: false },
   { num: 6, name: "resume",     path: "/resume.pdf", label: "resume",     external: true  },
 ] as const;
 

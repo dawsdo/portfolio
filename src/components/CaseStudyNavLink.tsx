@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
+import { EASE_OUT, cssEase } from "@/lib/motion";
 
 type Props = {
   slug: string;
@@ -89,7 +90,7 @@ export function CaseStudyNavLink({
         ].join(" ")}
         style={{
           transitionDuration: visible ? "200ms" : "150ms",
-          transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+          transitionTimingFunction: cssEase(EASE_OUT),
         }}
       >
         {status === "stub" && (

@@ -12,18 +12,17 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { EASE_OUT, cssEase } from "@/lib/motion";
 
 const NAV_LINKS: { label: string; href: string; Icon: LucideIcon }[] = [
   { label: "Home", href: "/", Icon: House },
-  { label: "About", href: "/about", Icon: User },
-  { label: "Projects", href: "/projects", Icon: FolderOpen },
-  { label: "Experience", href: "/experience", Icon: Briefcase },
-  { label: "Contact", href: "/contact", Icon: Mail },
+  { label: "About", href: "/#about", Icon: User },
+  { label: "Projects", href: "/#work", Icon: FolderOpen },
+  { label: "Experience", href: "/#experience", Icon: Briefcase },
+  { label: "Contact", href: "/#contact", Icon: Mail },
 ];
 
 const RESUME_HREF = "/resume.pdf";
-
-const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 export default function Nav() {
   const pathname = usePathname();
@@ -73,7 +72,7 @@ export default function Nav() {
                         "motion-safe:translate-x-[-3px] motion-safe:group-hover:translate-x-0 motion-safe:group-focus-visible:translate-x-0",
                         active ? "opacity-100 translate-x-0" : "",
                       ].join(" ")}
-                      style={{ transitionTimingFunction: EASE }}
+                      style={{ transitionTimingFunction: cssEase(EASE_OUT) }}
                     >
                       <Icon size={13} strokeWidth={1.75} />
                     </span>
@@ -96,7 +95,7 @@ export default function Nav() {
             <span
               aria-hidden="true"
               className="flex items-center opacity-0 motion-safe:translate-x-[-3px] motion-safe:transition-[opacity,transform] motion-safe:duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0"
-              style={{ transitionTimingFunction: EASE }}
+              style={{ transitionTimingFunction: cssEase(EASE_OUT) }}
             >
               <ExternalLink size={13} strokeWidth={1.75} />
             </span>
@@ -141,7 +140,7 @@ export default function Nav() {
         className={`overflow-hidden border-t border-hairline sm:hidden motion-safe:transition-all motion-safe:duration-200 ${
           open ? "max-h-80 opacity-100" : "max-h-0 opacity-0"
         }`}
-        style={{ transitionTimingFunction: EASE }}
+        style={{ transitionTimingFunction: cssEase(EASE_OUT) }}
       >
         <nav aria-label="Mobile site navigation">
           <ul className="flex flex-col px-6 py-2" role="list">
