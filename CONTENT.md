@@ -1,0 +1,125 @@
+# CONTENT.md — the only source of facts
+
+Every name, date, role, number, link and sentence on the site comes from this file.
+If something isn't here, don't write it: leave a visible `[placeholder]` and list it in your report.
+Items marked `[KEEP EXISTING]` already exist in the repo's data files (`src/data/...`): reuse those values, don't retype them.
+
+## Identity
+
+- Name: Dawson Do
+- Wordmark: dawsdo
+- Tagline: A lifetime student, drawn to how systems work under the hood.
+- Status line: Open to Spring & Summer 2027 internships · Graduating Dec 2026 · Alabama
+- Email: [KEEP EXISTING]
+- GitHub: github.com/dawsdo
+- LinkedIn: [KEEP EXISTING]
+- Résumé: /resume.pdf (file not added yet; the link may 404 until it is)
+
+## Hero lions
+
+- Caption: Three lions, one team · bring your cursor close, or tap one
+- Group label (screen readers): Our team's three lion-dance heads, painted: yellow, red and black
+- Assets: `public/lions/red.webp`, `public/lions/red-open.webp`, `public/lions/yellow.webp`, `public/lions/black.webp`
+- Yellow and black open-mouth paintings: [pending — use closed images, no mouth swap for those two]
+
+## 01 · Selected work
+
+### Seizure Diary (featured)
+- Meta: Featured · Solo · Ongoing
+- Description: A privacy-first app for logging seizures, tracking medications and getting ready for doctor visits. Built for real users, so the work is mostly security, accessibility and data integrity.
+- One decision: Capped auth request bodies at 16 KiB, closing an unauthenticated memory-exhaustion path on the live site.
+- Metric: [placeholder — a result with a baseline, before → after]
+- Stack: Next.js · Prisma · Postgres · Better Auth · Sentry
+- Links: case study [KEEP EXISTING path], live site [KEEP EXISTING]
+- Demo: client-only quick log with sample data. Types: Focal, Absence, Tonic-clonic. Starting entries: Absence · 9:14 AM, Focal · Yesterday. Label: "Try it · sample data, nothing is saved". Nothing is persisted or sent anywhere.
+- Privacy line: Only you can see your entries: every query is scoped to your account, and nothing is sold or shared.
+- Callout: label "Security · one decision", figure "16 KiB", text "cap on auth request bodies, closing an unauthenticated memory-exhaustion path on the live site."
+- Note: the app is being renamed Episodia; keep "Seizure Diary" until that ships.
+
+### Collision CV Web
+- Meta: Solo rebuild · 2026
+- Description: Real-time collision detection for a drone feed: YOLOv8 inference streamed to the browser over WebSockets with backpressure.
+- Metric: [placeholder — re-measured fps and latency; do NOT reuse the old 92% / 30 fps / sub-100ms numbers]
+- Media: [placeholder — 5–8s clip of detection boxes on drone video]
+
+### Maieutics
+- Meta: Team capstone · 2026
+- Description: A Canvas-integrated code-review tutor that gives students hints instead of rewritten code, running on a locally hosted model in Docker.
+- Media: [placeholder — screenshot of a hint thread]
+
+### Cloud File Distribution
+- Meta: Course project · 2025
+- Description: Hybrid AWS app: Flask on EC2 for steady traffic, Lambda for file events, and time-limited S3 links delivered by SES.
+- Media: [placeholder — diagram or screenshot]
+
+### Below the hover list
+- "Everything else · github.com/dawsdo ↗"
+
+## 02 · About
+
+- Headshot: [KEEP EXISTING photo from the current About section]
+- Greeting: Hi, I'm Dawson.
+- Bio (his own words, from the current site):
+  - I'm a CS student at UAB studying systems, the cloud, and applied ML, still chasing the same question I had at seven, staring at a screen of assembly code on the family computer and wondering what on earth it was.
+  - Soccer taught me most of what isn't on the resume: how to be sociable, how to get out of my comfort zone, and how to take steps toward caring for myself and my future when it feels uncertain.
+  - Right now that future looks like exploring GPU-accelerated computing for data science and ML workflows, graduating December 2026, and looking for Spring and Summer 2027 software engineering internships.
+- Lion line: The lion is for my years as Lion Dance Captain. In lion dance, painting the eyes is what brings the lion to life.
+
+### Photo book (`public/book/01.jpg` … `08.jpg`)
+| # | Caption | Alt text |
+|---|---|---|
+| 01 | Studio shoot · the red lion mid-kick | The red lion mid-kick in a studio |
+| 02 | Studio shoot · the red lion in profile | The red lion in profile, held high |
+| 03 | Outdoor performance · the red lion on the move | The red lion moving across a plaza |
+| 04 | Outdoor performance · low stance | The red lion in a low stance |
+| 05 | Outdoor performance · standing tall | The red lion standing upright |
+| 06 | Outdoor performance · rising over the crowd | The red lion raised above the crowd |
+| 07 | Three lions, one team | Three lions performing together |
+| 08 | Three lions, one team · the bow | The three lions bowing |
+
+Event names and years: [placeholder]
+
+## 03 · Experience
+
+| Monogram | Title | Org | Dates |
+|---|---|---|---|
+| LRC | Student IT Assistant | UAB Learning Resource Center | Oct 2024 – Nov 2025 |
+| VSA | Lion Dance Captain · Internal VP · Treasurer | Vietnamese Student Association, UAB | Mar 2024 – Jun 2026 |
+| ACM | Treasurer | Association for Computing Machinery, UAB | May 2025 – Jun 2026 |
+| IZ | Hibachi Chef | Izumi's, Moody, Alabama | [placeholder dates] |
+
+## 04 · Toolkit
+
+TypeScript, React, Next.js, Prisma, PostgreSQL, Python, Flask, Docker, AWS, Tailwind, Vitest, GitHub Actions
+
+## Lion menu
+
+- Projects: Seizure Diary, Collision CV Web, Maieutics, Cloud File Distribution (each → its case study)
+- Actions: Copy email, Open résumé (PDF ↗), Leave a message (existing Formspree form)
+- Tip: ⌘K opens this from anywhere
+
+## Journal
+
+- Title: Journal
+- Intro: Thoughts on building, school and life. Every entry carries the two quotes I'm holding onto that day.
+- Entry file `content/journal/<slug>.mdx`, frontmatter:
+  ```yaml
+  title: Why I took the chatbot off my portfolio
+  date: 2026-12-03
+  excerpt: First few lines shown in the preview.
+  quotes:
+    - text: "First quote"
+      source: Who said it
+    - text: "Second quote"
+      source: Who said it
+  note: Optional one line on why these quotes fit today.
+  ```
+- Reading time is computed from the body, never typed.
+- Launch entries: [placeholder — none written yet; ideas: "Why I took the chatbot off my portfolio", "Painting the eyes: how the lions on this site were made"]
+
+## Footer
+
+- Say hello: [email]
+- Links: GitHub, LinkedIn, Résumé
+- Line: Built by hand with Next.js · © 2026 Dawson Do
+- Listening line: later phase (needs Spotify)

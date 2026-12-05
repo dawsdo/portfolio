@@ -1,291 +1,139 @@
-## Overview
+# DESIGN.md — Paper & Ink
 
-Linear's marketing canvas is the deepest dark surface in this collection — `{colors.canvas}` is #010102, essentially pure black with a faint blue tint. On top sits a four-step surface ladder (`{colors.surface-1}` through `{colors.surface-4}`) for cards, panels, and lifted tiles, with hairline borders running from `{colors.hairline}` (#23252a) up through `{colors.hairline-strong}` and `{colors.hairline-tertiary}`. Light gray text (`{colors.ink}` #f7f8f8) carries the body and headlines.
+The look and behavior of dawsdo's portfolio. Read this before changing any UI.
+Facts (names, dates, project details, copy) live in `CONTENT.md`, not here.
+Reference mockup: https://claude.ai/artifact/FjYXyFuEecPw311AmJhZC5
 
-The single chromatic accent is **Linear lavender-blue** `{colors.primary}` (#5e6ad2) — used on the brand mark, focus rings, and the primary CTA button. A lighter hover state (`{colors.primary-hover}` #828fff) and a focus-tinted variant (`{colors.primary-focus}` #5e69d1) extend the same hue. Linear avoids saturated greens, oranges, reds, etc. on the marketing canvas — the only semantic color is `{colors.semantic-success}` (#27a644) for status pills and the rare success indicator.
+## Principles
 
-Display type runs Linear's custom sans (with `SF Pro Display` fallback) at weight 500–700 with negative letter-spacing scaling from -3.0px at 80px down to 0 at body. The body family is Linear's text cut, and a Linear Mono is reserved for code snippets in product screenshots.
+1. Calm first. One column, lots of paper, nothing moves until the visitor does something.
+2. Color is earned. The page is monotone; color appears only on the lion paintings and photos, and only after interaction (hover, tap, flip).
+3. Craft over volume. Front-end skill shows in small precise details (lifting letters, the lions, the page turn), never in loud effects.
+4. Real over placeholder. Real photos, real screenshots, real numbers with baselines. If a fact is missing, leave a visible `[placeholder]`, never invent one.
 
-The page rhythm is **dense product screenshots** — Linear's marketing leads with high-fidelity captures of the product UI (issue list, project view, dashboard) framed in `{colors.surface-1}` panels with `{rounded.xl}` 16px corners. The chrome is intentionally minimal so the app screenshots can do the heavy lifting.
-
-**Key Characteristics:**
-- **Dark-canvas marketing system** — `{colors.canvas}` (#010102) is the deepest dark in this collection.
-- **Lavender-blue brand accent** (`{colors.primary}` #5e6ad2) — used scarcely on brand mark, focus, and the primary CTA.
-- Four-step surface ladder (canvas → surface-1 → surface-2 → surface-3 → surface-4) carries hierarchy without shadow.
-- Display tracking pulls aggressively negative (-3.0px at 80px); body holds at -0.05px.
-- Cards use `{rounded.lg}` 12px corners with 1px hairline borders — never pill, rarely 16px.
-- **Product UI screenshots** dominate the page. The marketing chrome is a dark frame for the app.
-- No second chromatic color. No atmospheric gradients. No spotlight cards.
-
-## Colors
-
-> Source pages: linear.app (home), /intake, /pricing, /contact/sales, /build.
-
-### Brand & Accent
-- **Lavender-Blue** ({colors.primary}): The signature Linear accent — primary CTA, brand mark, link emphasis.
-- **Lavender Hover** ({colors.primary-hover}): Lighter lavender (#828fff) — hovered state of the primary CTA.
-- **Lavender Focus** ({colors.primary-focus}): Focus-ring tint (#5e69d1) — focused inputs, focused buttons.
-- **Brand Secure** ({colors.brand-secure}): Muted lavender-gray (#7a7fad) — used in "Linear Security" surfaces.
-
-### Surface
-- **Canvas** ({colors.canvas}): Default page background — #010102, near-pure black with a faint blue tint.
-- **Surface 1** ({colors.surface-1}): One step above canvas — feature cards, pricing cards, product screenshot panels.
-- **Surface 2** ({colors.surface-2}): Two steps above — featured pricing card, hovered cards.
-- **Surface 3** ({colors.surface-3}): Three steps above — line-tertiary backgrounds, sub-nav.
-- **Surface 4** ({colors.surface-4}): Four steps above — bg-level-3, deepest lifted surface.
-- **Hairline** ({colors.hairline}): 1px borders on cards and dividers.
-- **Hairline Strong** ({colors.hairline-strong}): Stronger 1px borders — input focus rings.
-- **Hairline Tertiary** ({colors.hairline-tertiary}): Tertiary borders for nested surfaces.
-- **Inverse Canvas** ({colors.inverse-canvas}): Pure white — surface of the inverse pill CTA on a small set of section openers.
-- **Inverse Surface 1** ({colors.inverse-surface-1}): One step above inverse canvas.
-- **Inverse Surface 2** ({colors.inverse-surface-2}): Two steps above inverse canvas.
-
-### Text
-- **Ink** ({colors.ink}): All headlines and emphasized body type — light gray #f7f8f8.
-- **Ink Muted** ({colors.ink-muted}): Secondary type at #d0d6e0 — meta info on hero panels.
-- **Ink Subtle** ({colors.ink-subtle}): Tertiary type at #8a8f98 — deselected pricing tabs, footer columns.
-- **Ink Tertiary** ({colors.ink-tertiary}): Quaternary at #62666d — disabled, footnotes.
-
-### Semantic
-- **Success Green** ({colors.semantic-success}): Status pills, success indicators. The only semantic color on marketing.
-- **Overlay** ({colors.semantic-overlay}): Pure black overlay scrim for modals.
-
-## Typography
-
-### Font Family
-
-- **Linear Display** — Linear's custom display sans; fallback `SF Pro Display, -apple-system, system-ui, Segoe UI, Roboto`. Carries display-xl through subhead.
-- **Linear Text** — Linear's custom text sans (a slightly different cut tuned for body sizes); same fallback stack. Carries body sizes, button labels, captions.
-- **Linear Mono** — Linear's custom mono; fallback `ui-monospace, SF Mono, Menlo`. Used for code snippets in product screenshots and for status / ID tokens.
-
-The marketing surface treats Display and Text as one continuous voice; the family change is silent.
-
-### Hierarchy
-
-| Token | Size | Weight | Line Height | Letter Spacing | Use |
-|---|---|---|---|---|---|
-| `{typography.display-xl}` | 80px | 600 | 1.05 | -3.0px | Largest hero headline |
-| `{typography.display-lg}` | 56px | 600 | 1.10 | -1.8px | Section opener headlines |
-| `{typography.display-md}` | 40px | 600 | 1.15 | -1.0px | Sub-section headlines |
-| `{typography.headline}` | 28px | 600 | 1.20 | -0.6px | Pricing tier titles, CTA banner heading |
-| `{typography.card-title}` | 22px | 500 | 1.25 | -0.4px | Feature card title |
-| `{typography.subhead}` | 20px | 400 | 1.40 | -0.2px | Lead body, intro paragraphs |
-| `{typography.body-lg}` | 18px | 400 | 1.50 | -0.1px | Hero subhead, lead paragraphs |
-| `{typography.body}` | 16px | 400 | 1.50 | -0.05px | Default body |
-| `{typography.body-sm}` | 14px | 400 | 1.50 | 0 | Card body, footer columns |
-| `{typography.caption}` | 12px | 400 | 1.40 | 0 | Captions, meta, status |
-| `{typography.button}` | 14px | 500 | 1.20 | 0 | All button labels |
-| `{typography.eyebrow}` | 13px | 500 | 1.30 | 0.4px | Section eyebrow (slight positive tracking) |
-| `{typography.mono}` | 13px | 400 | 1.50 | 0 | Linear Mono for code in product screenshots |
-
-### Principles
-
-- **Aggressive negative tracking on display** (-3.0px at 80px ≈ 4% of size).
-- **Single voice from display to body.** Display-xl at 600 → body at 400 — same family, narrower weights.
-- **Eyebrow uses positive tracking** (+0.4px) — contrast against the negative-tracked display marks the eyebrow as taxonomy.
-- **Mono only in code contexts.** Linear Mono lives inside product screenshots — not on marketing chrome.
-
-### Note on Font Substitutes
-
-Linear's custom typeface isn't publicly distributed; the documented fallback `SF Pro Display, -apple-system, system-ui` is the recommended substitute on macOS. For cross-platform implementation, **Inter** at weight 500 / 600 / 700 is the closest free substitute. **Geist Sans** is also viable. For mono, **JetBrains Mono** or **Geist Mono** at weight 400 closely approximates Linear Mono.
-
-## Layout
-
-### Spacing System
-
-- **Base unit**: 4px.
-- **Tokens (front matter)**: `{spacing.xxs}` 4px · `{spacing.xs}` 8px · `{spacing.sm}` 12px · `{spacing.md}` 16px · `{spacing.lg}` 24px · `{spacing.xl}` 32px · `{spacing.xxl}` 48px · `{spacing.section}` 96px.
-- Card interior padding: `{spacing.lg}` 24px on feature/pricing cards; `{spacing.xl}` 32px on testimonial cards; `{spacing.xxl}` 48px on CTA banners.
-- Pill button padding: 8px vertical · 14px horizontal — Linear's compact button spec.
-- Form input padding: 8px vertical · 12px horizontal.
-
-### Grid & Container
-
-- Max content width sits around 1280px.
-- Card grids are 3-up at desktop, 2-up at tablet, 1-up at mobile.
-- Pricing tier grid is 3-up; comparison strip below shows checkmarks per tier.
-- Product screenshot panels span full content width — they're the protagonist.
-
-### Whitespace Philosophy
-
-The dark canvas IS the whitespace. Sections separate by lift onto surface-1 panels, not by gaps in white. Within a panel, generous `{spacing.lg}` 24px gaps between content blocks; `{spacing.section}` 96px between sections.
-
-## Elevation & Depth
-
-| Level | Treatment | Use |
-|---|---|---|
-| 0 (flat) | No shadow, no border | Default for body type, hero text, footer |
-| 1 (charcoal lift) | `{colors.surface-1}` background on canvas, 1px `{colors.hairline}` | Default cards, product panels |
-| 2 (surface-2 lift) | `{colors.surface-2}` background, 1px `{colors.hairline-strong}` | Featured pricing card, hovered cards |
-| 3 (surface-3 lift) | `{colors.surface-3}` background | Sub-nav, dropdown menus |
-| 4 (focus ring) | 2px `{colors.primary-focus}` outline at 50% opacity | Focused input, focused button |
-
-Linear's depth is carried by surface ladder + hairline borders. The brand resists drop shadows on dark almost entirely.
-
-### Decorative Depth
-
-- **Product UI screenshots** dominate as decorative depth.
-- **No atmospheric gradients, no spotlight cards.**
-- **Subtle white edge highlight** on the top edge of lifted panels — gives the dark surface a faint "pixel rendered" feel.
-
-## Shapes
-
-### Border Radius Scale
+## Tokens
 
 | Token | Value | Use |
 |---|---|---|
-| `{rounded.xs}` | 4px | Small chips, status badges |
-| `{rounded.sm}` | 6px | Inline tags |
-| `{rounded.md}` | 8px | All buttons, form inputs |
-| `{rounded.lg}` | 12px | Pricing cards, feature cards, testimonial cards |
-| `{rounded.xl}` | 16px | Product screenshot panels |
-| `{rounded.xxl}` | 24px | Oversized CTA banners (rare) |
-| `{rounded.pill}` | 9999px | Pricing tab toggles, status pills |
-| `{rounded.full}` | 9999px | Avatar circles |
+| `--paper` | `#F3F1EA` | page background |
+| `--card` | `#FAF9F5` | cards, pages, buttons |
+| `--card-2` | `#EDEAE1` | stacked-page shadow, hover fills |
+| `--ink` | `#1B1A17` | headings, primary text, primary button |
+| `--ink-2` | `#4A4843` | body text |
+| `--muted` | `#6B6860` | labels, captions (passes 4.5:1 on paper) |
+| `--rule` | `#D8D3C7` | borders, dividers |
+| `--rule-2` | `#B9B3A5` | dashed placeholders, link underlines |
+| `--accent` | `#A8322A` | reserved; currently unused in UI chrome |
 
-### Photography & Illustration Geometry
+No other colors in UI chrome. No gradients, no glows, no colored shadows. Shadows are only `0 6px 20px rgba(27,26,23,.10)` (floating button) and `0 10px 30px rgba(27,26,23,.12)` (turning page).
 
-- Product UI screenshots dominate; they sit in `{rounded.xl}` 16px tiles with `{spacing.lg}` 24px outer padding.
-- Customer logo tiles render at small sizes (~24px logo height) on `{colors.canvas}` with no border.
-- Avatar circles in testimonial cards use `{rounded.full}` at 32–40px sizes.
+## Type
+
+- Body and headings: **Newsreader** (Google Fonts, weights 400/500/600, optical size on).
+- Labels, meta, dates, tags, captions: **JetBrains Mono** 400/500, 11–13px.
+- Name in hero: Newsreader 500, `clamp(56px, 11vw, 88px)`, letter-spacing -0.02em.
+- Tagline: 23px, `--ink-2`. Body: 17–18px, line-height 1.5–1.6. H2 34px, H3 24px, weight 500.
+- Section labels: mono 12px uppercase, letter-spacing .08em, `--muted`, followed by a 1px `--rule` line filling the row ("01 · Selected work ——————").
+
+## Layout
+
+- Single column, `max-width: 880px`, side padding 32px. Works at 360px wide.
+- Top bar: `dawsdo` wordmark (mono 16px, 500) left = home link. Nav right: Work, About, Experience, Journal, Résumé ↗ (mono 13px). No logo image in the top bar.
+- Section order: Hero → 01 Selected work → 02 About → 03 Experience → 04 Toolkit → Footer.
+
+## Routes
+
+- `/` single-page home (all sections above).
+- `/projects/[slug]` case studies (existing MDX, restyled).
+- `/journal` list, `/journal/[slug]` entry.
+- Old `/about`, `/projects`, `/experience`, `/contact` permanently redirect to `/#about`, `/#work`, `/#experience`, `/#contact` (next.config redirects) so old links keep working.
+- `not-found.tsx`: keep the terminal 404, restyled in paper and ink (mono, no traffic-light colors).
+- Section spacing: 88px bottom padding. Hero: 128px top padding.
 
 ## Components
 
-### Buttons
+### Hero
+Name (per-letter spans) → tagline → status row (mono 13px: "● Open to Spring & Summer 2027 internships", "Graduating Dec 2026", "Alabama") → the three lions row.
 
-**`button-primary`** — Lavender CTA. The default primary CTA across all pages.
-- Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.button}`, padding 8px 14px, rounded `{rounded.md}`.
-- Pressed state lives in `button-primary-pressed` (background shifts to `{colors.primary-focus}`).
-- Hover state lives in `button-primary-hover` (background shifts to `{colors.primary-hover}` lighter lavender).
+- **Per-letter lift:** each letter of the name is its own `aria-hidden` span; on hover it lifts 7px (`.3s cubic-bezier(.2,.8,.2,1)`). The `h1` keeps `aria-label="Dawson Do"`.
 
-**`button-secondary`** — Charcoal button. Used for secondary CTAs ("Sign in", "Read changelog").
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.button}`, padding 8px 14px, rounded `{rounded.md}`. 1px `{colors.hairline}` border.
+### Three lions (signature element)
+Yellow, red, black impasto lion heads in a row, max 720px wide, centered, bottom-aligned. Widths 33% / 40% / 33%, red in front with `margin: 0 -3%`. Each lion is a `<button aria-label="Wake the {color} lion">`. Caption below (mono 11px, muted).
 
-**`button-tertiary`** — Plain text button.
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.button}`, rounded `{rounded.md}`, padding 8px 14px.
+States:
+- **Idle:** grayscale (`filter: grayscale(1) contrast(1.05)`), slow "breathe" (scale 1.015, 4.2–5.1s, staggered per lion).
+- **Watching:** while the pointer is over the row, each head turns toward it with `perspective(900px) rotateY/rotateX` plus a small translate, eased `.55s cubic-bezier(.2,.8,.2,1)`. Track pointer with `requestAnimationFrame`, not per-event setState.
+- **Bite:** when the pointer enters a lion's zone (or on tap), it plays one bite (1.25s): pull back → lunge toward pointer (CSS vars `--lx/--ly`) with mouth open → overshoot down onto the pointer and snap shut → tug left/right → release and settle. Open-mouth painting is swapped in from 12%–36% of the animation. 1.5s cooldown per lion. Color turns on and stays on after the first bite.
+- **Later upgrade:** when Veo video clips exist (idle loop + bite per lion), replace the image swap with `<video>` (muted, playsinline), keeping the head-turn transform on the wrapper. Blend the clip's off-white background into paper.
 
-**`button-inverse`** — White-on-dark inverse CTA.
-- Background `{colors.inverse-canvas}`, text `{colors.inverse-ink}`, type `{typography.button}`, rounded `{rounded.md}`, padding 8px 14px.
+### Lion menu (replaces the chatbot)
+Floating 84px round button bottom-right (`--card`, 1px rule, soft shadow) holding the red lion painting (62px tall). Hover/focus scales 1.15. Opens a 340px panel above it: "Jump to" search input; Projects group (each case study); Actions group (Copy email, Open résumé ↗, Leave a message → existing Formspree). Footer tip "⌘K opens this from anywhere". ⌘K / Ctrl+K opens the same panel. Esc closes. Focus is trapped while open and returns to the button on close.
 
-### Pricing Tabs
+### Project cards
+- **Featured (Seizure Diary):** full-width card, `--card`, 1px rule, 6px radius, 28px padding.
+  - Top: media row (330px): screenshot (or placeholder) with a **callout card** floating over its bottom-right corner: mono label "Security · one decision", big figure "16 KiB", one-line explanation. On hover the callout lifts (`translate(-10px,-8px)`, larger shadow, .5s).
+  - Left column: meta label, H2, description, **privacy line** (lock icon + mono "Privacy ·" + sentence from CONTENT.md), metric line, stack line, links.
+  - Right column: live client-only quick-log demo with sample data, nothing saved, `aria-live` list.
+- **Other projects — hover list:** left column of project names (Newsreader 30px, 500); active one in ink, others `#7E7A70`. Hover, focus or click swaps the preview on the right (media slot 230px, meta, description, "Read the case study →") with a .45s fade-up. Below the list: "Everything else · github.com/dawsdo ↗". On phones it stacks (list above preview).
+- Metrics only with a baseline (before → after). Unverified numbers are not shown.
 
-**`pricing-tab-default`** + **`pricing-tab-selected`** — Pill-toggle on `/pricing`.
-- Default: `{colors.canvas}` background, `{colors.ink-subtle}` text, rounded `{rounded.pill}`, padding 6px 14px.
-- Selected: `{colors.surface-2}` background, `{colors.ink}` text — selected = surface lift.
+### Photo book (About)
+A paper page (480px tall) with a second page peeking behind it. Photos `object-fit: contain` inside 16px padding. Click the page, use ← → buttons (44px round), or swipe (> 40px) to turn. Turning: the top page rotates around its left edge (`rotateY(0 → -180deg)`, `.75s cubic-bezier(.45,.05,.3,1)`, `perspective: 1800px`, backface hidden, back face is plain paper). Previous reverses it. Counter "03 / 08" + caption in mono, `aria-live="polite"`. Grayscale until hovered or first turned, then color.
 
-### Cards & Containers
+### About text
+Beside the book: headshot (round, 72px) + "Hi, I'm Dawson.", bio paragraphs, then a small lion + one line about lion dance.
 
-**`pricing-card`** — Each tier on `/pricing`.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.lg}`, padding 24px. 1px `{colors.hairline}` border.
+### Experience list
+Rows with 40px mono monogram box, title (19px 500), org (16px ink-2), dates right (mono 12px muted), 1px rule between rows.
 
-**`pricing-card-featured`** — Recommended tier — surface lift to surface-2.
-- Background `{colors.surface-2}`, otherwise identical structure.
+### Toolkit
+Pills: mono 12px, 1px rule, radius 999px, padding 6px 12px. Static (no marquee).
 
-**`feature-card`** — Generic feature highlight tile.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.lg}`, padding 24px.
-
-**`product-screenshot-card`** — The dominant card type — frames a high-fidelity Linear app UI screenshot.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.xl}`, padding 24px.
-
-**`testimonial-card`** — Customer quote with avatar + name + role.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body-lg}`, rounded `{rounded.lg}`, padding 32px.
-
-**`customer-logo-tile`** — Small tile in the customer marquee.
-- Background `{colors.canvas}`, text `{colors.ink-subtle}`, type `{typography.caption}`, rounded `{rounded.xs}`, padding 16px.
-
-**`cta-banner`** — Closing CTA panel near page bottom.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.headline}`, rounded `{rounded.lg}`, padding 48px.
-
-### Inputs & Forms
-
-**`text-input`** + **`text-input-focused`** — Form fields on `/contact/sales` and signup overlays.
-- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.md}`, padding 8px 12px.
-- Focused state retains the same surface; the focus ring is a 2px `{colors.primary-focus}` outline at 50% opacity.
-
-### Status & Build Page
-
-**`changelog-row`** — Each row in `/build` (changelog page) listing version, date, and changes.
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.xs}`, padding 24px 0. 1px `{colors.hairline}` bottom rule.
-
-**`status-badge`** — Small status pill.
-- Background `{colors.surface-2}`, text `{colors.ink-muted}`, type `{typography.caption}`, rounded `{rounded.pill}`, padding 2px 8px.
-
-### Navigation
-
-**`top-nav`** — Sticky dark bar with the Linear wordmark left, primary nav links centered, and a `button-secondary` ("Sign in") + `button-primary` ("Get started") pair right.
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body-sm}`, height 56px.
+### Decoding labels
+Mono section labels ("01 · Selected work" …) and nav links decode: random glyphs settle left-to-right into the real text over ~650ms. Section labels decode once when they first scroll into view; nav links on hover. The real text is always in the accessible name (`aria-label` on the element, glyph text `aria-hidden`). Monospace only, never body text or headings. Off with reduced motion.
 
 ### Footer
+Rule on top. "Say hello: email" (20px), GitHub / LinkedIn / Résumé links (mono 13px), "Built by hand with Next.js · © year Dawson Do".
+**Later phase — Listening line:** three small ink equalizer bars + grayscale album art (color on hover) + "Listening to [song] · [artist]" (mono 13px). Clicking opens a "Liner notes" paper card with the last 5 tracks. Data from a cached server route reading Spotify; hidden entirely when nothing recent.
 
-**`footer`** — Dense link grid on `{colors.canvas}` with the Linear wordmark left.
-- Background `{colors.canvas}`, text `{colors.ink-subtle}`, type `{typography.caption}`, padding 64px 32px.
+### Journal
+- `/journal`: H1 "Journal" (64px), one-line intro, then entries newest first. Each entry row: date + reading time (mono), title (26px), **the day's two quotes** under the title (italic 17px with mono source, thin rule on the left), a "Preview" toggle button (aria-expanded) that drops down a paper card with the excerpt, optional "Why these quotes" line and "Read the full entry →". No streak calendar.
+- `/journal/[slug]`: reading column (~680px), 19px body, line-height 1.7. Ends with a "Today's quotes" divider, both quotes centered (italic 24px, mono source), optional note, then prev / all entries / next links.
+- Content: `content/journal/<slug>.mdx` with frontmatter (see CONTENT.md), compiled with `compileMDX({ options: { parseFrontmatter: true } })` from the existing next-mdx-remote — no new MDX packages.
 
-## Do's and Don'ts
+## Motion rules
 
-### Do
+- Every animation is skipped under `prefers-reduced-motion: reduce`: no breathe, no follow, no bite, no page-turn animation (photos swap instantly), no letter lift.
+- Nothing animates on load except, optionally, the intro.
+- **Intro — "Ink dots → hero" (build last):** ~1.4–1.8s, once per session (`sessionStorage`), skippable by any click/key/scroll, skipped with reduced motion. The red lion appears large in the center as a halftone of ink dots (`public/lions/red-dots.webp`), coming into focus from a soft blur and spreading from the center; color then develops outward from both eyes with feathered edges (masked radial gradients animated with `@property`); the lion glides down into its exact slot in the hero row (Framer Motion shared layout / FLIP); name, tagline, status and the yellow/black lions fade up in a short stagger. No red dots. The page is server-rendered underneath and readable without JS. Reference: canvas artboard "Intro A".
 
-- Reserve `{colors.canvas}` (#010102) as the system's anchor surface — the faint blue tint is intentional.
-- Use `{colors.primary}` lavender ONLY for: brand mark, primary CTA, focus ring, link emphasis.
-- Use the four-step surface ladder for hierarchy. Avoid skipping levels.
-- Pair display weight 600 with body weight 400 — Linear resists 700+ display weights.
-- Apply negative letter-spacing aggressively on display.
-- Use product UI screenshots as the protagonist of every section.
-- Compose CTAs as `{rounded.md}` 8px corners.
+## Accessibility
 
-### Don't
+- Every interactive thing is a real `<button>` or `<a href>`; 44px minimum touch target.
+- Visible focus ring: `2px solid --ink`, offset 4px.
+- Images: decorative lion layers `alt=""`; the lion row has a group label; photos have real alt text.
+- Text contrast 4.5:1 minimum, including mono captions.
+- Content must render without JavaScript (server-rendered; interactivity is enhancement).
 
-- Don't ship a light-mode marketing page.
-- Don't use lavender as a section background or card fill.
-- Don't introduce a second chromatic accent (orange, pink, green for marketing).
-- Don't add atmospheric gradients or spotlight cards.
-- Don't pill-round CTAs.
-- Don't use `#000000` true black as the canvas.
-- Don't combine multiple bright accents in product screenshot mockups.
+## Performance
 
-## Responsive Behavior
+- Lion paintings: WebP with alpha, ≤ 300KB each, `loading="eager"` for the red one only.
+- Photos: ≤ 1000px long side, `loading="lazy"`.
+- No WebGL/Three.js on the home page. Lighthouse performance ≥ 90 on mobile.
 
-### Breakpoints
+## Removed from the old site
 
-| Name | Width | Key Changes |
-|---|---|---|
-| Desktop-XL | 1440px | Default desktop layout |
-| Desktop | 1280px | Card grid 3-up maintained |
-| Tablet | 1024px | Card grid 3-up → 2-up |
-| Mobile-Lg | 768px | Pricing comparison becomes accordion; nav hamburger |
-| Mobile | 480px | Single-column; display-xl scales 80px → ~36px |
+`CursorEffects` (spotlight + trailing dot), `Magnetic`, `HeroGlint`, the hero clock/countdown, the `Stack` marquee, `FeedbackWidget` (its "leave a message" moves into the lion menu), the whole `chat/` folder and `/api/chat`, `mascot/LionMascot.tsx`, the Contact random-quote and Pac-Man easter egg (quotes now live in the Journal).
 
-### Touch Targets
+## Code conventions
 
-- CTAs hold ≥40px tap height across viewports.
-- Pricing tab pills hold ≥36px tap height; touch viewports grow to ≥44px.
-- Form inputs hold ≥44px tap target on touch.
+- Tokens live in the `@theme` block of `src/app/globals.css` with the names above (`paper`, `card`, `ink`, …). Old Linear token names (`surface-*`, `ink-lavender`, `hairline`, …) are removed, not aliased.
+- Fonts via `next/font/google` (Newsreader, JetBrains Mono) in `layout.tsx`.
+- One motion module (`src/lib/motion.ts`) exports the easing curves and durations; no copied `EASE` constants.
+- Project order, experience rows and skills come from data files, defined once.
 
-### Collapsing Strategy
+## Not allowed
 
-- **Top nav**: links collapse to hamburger below 768px.
-- **Card grids**: 3-up → 2-up at 1024px → 1-up below 768px.
-- **Pricing comparison**: per-tier accordion below 768px.
-- **Display type**: `{typography.display-xl}` 80px scales toward `{typography.display-md}` 40px on mobile.
-
-### Image Behavior
-
-- Product UI screenshots maintain aspect ratio and never crop.
-- Customer logos in the marquee may collapse from 6-up to 3-up below 768px.
-
-## Iteration Guide
-
-1. Focus on ONE component at a time and reference it by its `components:` token name.
-2. When introducing a section, decide first which surface lift it lives on.
-3. Default body to `{typography.body}` at weight 400.
-4. Run `npx @google/design.md lint DESIGN.md` after edits.
-5. Add new variants as separate component entries.
-6. Treat lavender as scarce: brand mark, primary CTA, focus, link emphasis.
-7. Lead every section with a product UI screenshot.
-
-## Known Gaps
-
-- The four-step surface ladder values are extracted directly from Linear's `--color-bg-level-3`, `--color-line-tint`, etc. CSS variables; they are Linear's canonical surface spec.
-- Form-field error and validation styling is not visible on the inspected pages.
-- Light mode is not documented because the marketing site does not ship a light theme.
-- Linear's actual product UI uses a richer color-tag palette (red, orange, yellow, green, blue, purple) for issue priorities and project labels — those colors live in the in-product surfaces shown in mockups.
-- The custom display, text, and mono families are proprietary; an open-source substitute is acceptable.
+- A chatbot or any client-visible AI API call.
+- New accent colors, gradients, glassmorphism, marquee tickers, scroll-jacking, cursor-follower dots, typing effects.
+- Invented metrics, dates or roles. Missing facts stay as `[placeholder]` and get reported.
