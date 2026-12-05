@@ -28,15 +28,8 @@ post-hydration random quote in `src/components/Contact.tsx`).
 
 - `src/app/` — App Router pages: home, about, projects (+ `[slug]` MDX case studies),
   experience, contact, and a custom 404 (`Terminal404`).
-- `src/app/api/chat/route.ts` — the only API route: a Claude-Haiku chatbot (Node
-  runtime). Validates input (per-message char cap, conversation turn cap), rate-limits
-  by IP with an in-memory Map — a documented, deliberate tradeoff for a low-traffic
-  site on serverless (resets on cold start, not shared across instances; swap in a KV
-  store only if traffic ever justifies it). Its system prompt is assembled at request
-  time from `src/data/*.ts` and `content/projects/*.json` so it can't drift from the
-  site.
 - `src/data/` — single sources of truth (`skills.ts`, `profile.ts`, `projects.ts`)
-  shared by UI components and the chatbot prompt. Add new bio/stack facts HERE, not
+  shared by UI components. Add new bio/stack facts HERE, not
   inline. `projects.ts` holds the case-study slug list/order; adding a project means
   adding its slug there plus `content/projects/<slug>.json` + `.mdx`.
 - `content/projects/*.json` + `.mdx` — project card data and case-study content.
@@ -47,23 +40,19 @@ post-hydration random quote in `src/components/Contact.tsx`).
 
 ## Conventions
 
-- **Design system**: DESIGN.md at repo root governs all visuals — read it before UI
-  work. Dark-only, single lavender accent, surface ladder, no drop shadows.
+- **Design system**: DESIGN.md at repo root is the source of truth for the look — read
+  it before UI work. The Paper & Ink redesign replaces the old dark Linear-style design.
+- **Content**: CONTENT.md is the only source of facts. Never invent facts; if one is
+  missing, leave a visible `[placeholder]`.
 - **Motion**: one easing curve `cubic-bezier(0.16, 1, 0.3, 1)`, 250ms default. Every
   animated element respects `prefers-reduced-motion` (framer's `useReducedMotion()` or
   a matchMedia guard) — this is a hard requirement, not a preference.
 - **A11y**: WCAG AA minimum. Focus traps + focus restore on dialogs, `aria-hidden` on
   decorative SVGs, real `<button>`s, `next/image` with alt text. Preserve this bar.
-- **Secrets**: only `ANTHROPIC_API_KEY`, server-side via `.env.local` (gitignored).
-  Never expose env values to client components.
+- **Secrets**: server-side only, via `.env.local` (gitignored). Never expose env values
+  to client components.
 - Tailwind v4: CSS-first config in `src/app/globals.css` (`@theme` block). There is no
   tailwind.config.js — don't create one.
-
-## Chatbot content rule
-
-Factual claims the chatbot makes about Dawson are governed by local (gitignored) notes.
-Do not add new factual claims, metrics, or projects to the chatbot's system prompt
-without checking those notes / asking Dawson first.
 
 ## Backlog (reviewed 2026-07, P0 items done)
 

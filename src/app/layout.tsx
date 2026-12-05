@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import CursorEffects from "@/components/CursorEffects";
 import FeedbackWidget from "@/components/FeedbackWidget";
-import ChatWidget from "@/components/chat/ChatWidget";
 import Nav from "@/components/Nav";
 
 const geistSans = Geist({
@@ -37,7 +36,6 @@ export default function RootLayout({
         {children}
         <CursorEffects />
         <FeedbackWidget />
-        <ChatWidget />
       </body>
     </html>
   );
