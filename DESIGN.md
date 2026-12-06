@@ -71,7 +71,7 @@ States:
 - **Later upgrade:** when Veo video clips exist (idle loop + bite per lion), replace the image swap with `<video>` (muted, playsinline), keeping the head-turn transform on the wrapper. Blend the clip's off-white background into paper.
 
 ### Lion menu (replaces the chatbot)
-Floating 84px round button bottom-right (`--card`, 1px rule, soft shadow) holding the red lion painting (62px tall). Hover/focus scales 1.15. Opens a 340px panel above it: "Jump to" search input; Projects group (each case study); Actions group (Copy email, Open résumé ↗, Leave a message → existing Formspree). Footer tip "⌘K / Ctrl+K opens this from anywhere". ⌘K / Ctrl+K opens the same panel. Esc closes. Focus is trapped while open and returns to the button on close.
+Floating 84px round button bottom-right (`--card`, 1px rule, soft shadow) holding the red lion painting (62px tall). Hover/focus scales 1.15. Opens a 340px panel above it: "Jump to" search input; Projects group (each case study); Actions group (Copy email, Open résumé ↗, Leave a message → existing Formspree). Footer tip "⌘K / Ctrl+K opens this from anywhere" (hidden on touch devices). ⌘K / Ctrl+K opens the same panel. Esc closes. Opened from the keyboard (the shortcut, or Enter/Space on the button), focus moves into the search input; opened by a tap or click, focus moves to the panel itself so a phone doesn't raise its keyboard, and typing still goes to the search input. Focus is trapped while open and returns to the button on close.
 
 ### Project cards
 - **Featured (Seizure Diary):** full-width card, `--card`, 1px rule, 6px radius, 28px padding.
@@ -108,6 +108,7 @@ Rule on top. "Say hello: email" (20px), GitHub / LinkedIn / Résumé links (mono
 ## Motion rules
 
 - Reduced motion is gentler, not frozen. Under `prefers-reduced-motion: reduce` all movement goes: no breathe, no follow, no bite, no page-turn rotation, no letter lift, no callout lift. Opacity fades stay: the photo book crossfades (opacity only, same .75s duration) instead of turning, and the hover-list preview keeps its opacity fade but drops the translate.
+- The lion menu button doesn't grow (no 1.15 scale on hover/focus) under reduced motion.
 - Nothing animates on load except the intro, the lions' idle breathe, and the one-time touch greeting bite.
 - **Intro — "Ink dots → hero" (build last):** ~1.4–1.8s, once per session (`sessionStorage`), skippable by any click/key/scroll, skipped with reduced motion. The red lion appears large in the center as a halftone of ink dots (`public/lions/red-dots.webp`), coming into focus from a soft blur and spreading from the center; color then develops outward from both eyes with feathered edges (masked radial gradients animated with `@property`); the lion glides down into its exact slot in the hero row (Framer Motion shared layout / FLIP); name, tagline, status and the yellow/black lions fade up in a short stagger. No red dots. The page is server-rendered underneath and readable without JS. Reference: canvas artboard "Intro A".
 
