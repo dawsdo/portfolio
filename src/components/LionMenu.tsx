@@ -24,10 +24,10 @@ import { NewTabHint } from "@/components/ui";
 // and the footer's mailto link is the way to get in touch.
 
 type FieldName = "name" | "email" | "message";
-const FIELDS: { name: FieldName; type?: string; autoComplete?: string }[] = [
-  { name: "name", type: "text", autoComplete: "name" },
-  { name: "email", type: "email", autoComplete: "email" },
-  { name: "message" },
+const FIELDS: { name: FieldName; type?: string; autoComplete?: string; maxLength: number }[] = [
+  { name: "name", type: "text", autoComplete: "name", maxLength: 200 },
+  { name: "email", type: "email", autoComplete: "email", maxLength: 200 },
+  { name: "message", maxLength: 5000 },
 ];
 
 const ITEM =
@@ -46,6 +46,7 @@ export default function LionMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const listViewRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const messageItemRef = useRef<HTMLButtonElement>(null);
@@ -60,15 +61,17 @@ export default function LionMenu() {
 
   // Both views stay mounted (toggled with `hidden`) so a half-typed message survives
   // switching back to the list or closing the menu. flushSync commits the view change
-  // before we move focus into it.
-  const open = () => {
+  // before we move focus into it. Keyboard opens focus the search box; tap/click opens
+  // focus the panel itself, so a phone doesn't raise its keyboard over the list
+  // (typing still reaches the search box via onListKeyDown).
+  const open = (fromKeyboard: boolean) => {
     flushSync(() => {
       setView("list");
       setQuery("");
       setStatus("");
     });
     dialogRef.current?.showModal();
-    searchRef.current?.focus();
+    (fromKeyboard ? searchRef.current : dialogRef.current)?.focus();
   };
   const close = () => dialogRef.current?.close();
   const showForm = () => {
@@ -91,19 +94,21 @@ export default function LionMenu() {
     if (!dialog || (isTextField(e.target) && !dialog.contains(e.target as Node))) return;
     e.preventDefault();
     if (dialog.open) close();
-    else open();
+    else open(true);
   });
   useEffect(() => {
     window.addEventListener("keydown", onShortcut);
     return () => window.removeEventListener("keydown", onShortcut);
   }, []);
 
-  // Up/Down move focus through the search box and the visible items, wrapping at the
-  // ends; Enter then follows the focused link or button natively. Tab still works,
-  // since every item stays in the tab order. Typing while an item is focused sends
-  // the character to the search box (Space is left alone: it presses the button).
-  const onListKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+  // List view only. Up/Down move focus through the search box and the visible items,
+  // wrapping at the ends; Enter then follows the focused link or button natively. Tab
+  // still works, since every item stays in the tab order. Typing while an item or the
+  // panel is focused sends the character to the search box (Space is left alone: it
+  // presses the button).
+  const onListKeyDown = (e: ReactKeyboardEvent<HTMLDialogElement>) => {
     const search = searchRef.current;
+    if (view !== "list") return;
     if (
       search &&
       e.target !== search &&
@@ -121,9 +126,11 @@ export default function LionMenu() {
     }
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
-    const stops = [...e.currentTarget.querySelectorAll<HTMLElement>("input, a, button")];
+    const stops = [...(listViewRef.current?.querySelectorAll<HTMLElement>("input, a, button") ?? [])];
     const i = stops.indexOf(document.activeElement as HTMLElement);
-    stops[(i + (e.key === "ArrowDown" ? 1 : -1) + stops.length) % stops.length]?.focus();
+    const down = e.key === "ArrowDown";
+    // From the panel itself (i = -1): Down goes to the first stop, Up to the last.
+    stops[i < 0 && !down ? stops.length - 1 : (i + (down ? 1 : -1) + stops.length) % stops.length]?.focus();
   };
 
   const show = (label: string) => fold(label).includes(fold(query.trim()));
@@ -175,7 +182,8 @@ export default function LionMenu() {
       <button
         ref={buttonRef}
         type="button"
-        onClick={open}
+        // detail is 0 when Enter/Space "clicked" the button, 1+ for a mouse click or tap.
+        onClick={(e) => open(e.detail === 0)}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
         aria-label={T.button}
@@ -187,6 +195,8 @@ export default function LionMenu() {
       <dialog
         ref={dialogRef}
         aria-label={T.dialog}
+        tabIndex={-1}
+        onKeyDown={onListKeyDown}
         onClose={() => buttonRef.current?.focus()}
         // Close only when both press and release land on the backdrop, so a text
         // selection dragged out of the panel doesn't close it.
@@ -196,7 +206,7 @@ export default function LionMenu() {
         }}
         className="lion-menu fixed inset-auto bottom-[112px] right-4 m-0 max-h-[calc(100dvh-128px)] w-[min(340px,calc(100vw-32px))] overflow-y-auto rounded-[6px] border border-rule bg-card p-0 text-ink shadow-float backdrop:bg-ink/15 sm:bottom-[120px] sm:right-6"
       >
-        <div hidden={view !== "list"} onKeyDown={onListKeyDown}>
+        <div ref={listViewRef} hidden={view !== "list"}>
           <label htmlFor={`${uid}-q`} className="sr-only">
             {T.search}
           </label>
@@ -270,6 +280,8 @@ export default function LionMenu() {
           onInput={(e) => {
             const name = (e.target as HTMLInputElement).name;
             setErrors((errs) => errs.filter((n) => n !== name));
+            // Starting a new message clears the last "Sent" confirmation.
+            setStatus((s) => (s === T.status.sent ? "" : s));
           }}
           className="flex flex-col gap-3 p-5"
         >
@@ -291,6 +303,7 @@ export default function LionMenu() {
               name: f.name,
               required: true,
               autoComplete: f.autoComplete,
+              maxLength: f.maxLength,
               "aria-invalid": invalid || undefined,
               "aria-describedby": invalid ? `${id}-err` : undefined,
               className: INPUT,
@@ -327,7 +340,7 @@ export default function LionMenu() {
         <p role="status" className="px-5 pb-3 font-mono text-xs text-ink-2 empty:pb-0">
           {status}
         </p>
-        <p className="border-t border-rule px-5 py-3 font-mono text-[0.6875rem] text-muted">
+        <p className="lion-menu-tip border-t border-rule px-5 py-3 font-mono text-[0.6875rem] text-muted">
           {T.tip}
         </p>
       </dialog>

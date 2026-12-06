@@ -269,6 +269,13 @@ body {
   }
 }
 
+/* No keyboard shortcut on touch screens, so no shortcut tip. Same query as the lion captions. */
+@media (hover: none), (pointer: coarse) {
+  .lion-menu-tip {
+    display: none;
+  }
+}
+
 /* The panel scrolls, so the full-width search box's 4px-offset ring would be clipped
    to a bar; draw it inside instead. (Unlayered, like the global :focus-visible rule.) */
 .lion-menu input[type="search"]:focus-visible {
