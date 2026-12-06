@@ -62,6 +62,12 @@ body {
 .lion[data-awake="true"] .lion-img {
   filter: none;
 }
+/* A focused lion rises above its neighbours (the red one overlaps both by 3%) so its
+   whole focus ring shows. Unlayered, so it beats the red lion's z-10 utility. */
+.lion:focus-visible {
+  position: relative;
+  z-index: 20;
+}
 
 /* Three lions (DESIGN.md "Three lions"). Each layer owns one transform, so they
    compose instead of fighting: watching (Lions.tsx writes it, eased by this
@@ -72,6 +78,10 @@ body {
 .lion-breathe {
   transform-origin: 50% 100%;
   animation: lion-breathe var(--breathe, 4.2s) ease-in-out infinite alternate;
+}
+/* Lions.tsx sets data-offscreen while the row is scrolled out of view. */
+[data-offscreen] .lion-breathe {
+  animation-play-state: paused;
 }
 @keyframes lion-breathe {
   to {

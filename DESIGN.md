@@ -61,7 +61,7 @@ Name (per-letter spans) → tagline → status row (mono 13px: "● Open to Spri
 Yellow, red, black impasto lion heads in a row, max 720px wide, centered, bottom-aligned. Widths 33% / 40% / 33%, red in front with `margin: 0 -3%`. Each lion is a `<button aria-label="Wake the {color} lion">`. Caption below (mono 11px, muted).
 
 States:
-- **Idle:** grayscale (`filter: grayscale(1) contrast(1.05)`), slow "breathe" (scale 1.015, 4.2–5.1s, staggered per lion).
+- **Idle:** grayscale (`filter: grayscale(1) contrast(1.05)`), slow "breathe" (scale 1.015, 4.2–5.1s, staggered per lion). The breathe is treated as decorative under WCAG 2.2.2 (a 1.5% scale, off under reduced motion), so it has no pause control.
 - **Watching:** while the pointer is over the row, each head turns toward it with `perspective(900px) rotateY/rotateX` plus a small translate, eased `.55s cubic-bezier(.2,.8,.2,1)`. Track pointer with `requestAnimationFrame`, not per-event setState.
 - **Bite:** when the pointer enters a lion's zone (or on tap), it plays one bite (1.25s): pull back → lunge toward pointer (CSS vars `--lx/--ly`) with mouth open → overshoot down onto the pointer and snap shut → tug left/right → release and settle. Open-mouth painting is swapped in from 12%–36% of the animation. 1.5s cooldown per lion. Color turns on and stays on after the first bite.
 - **Later upgrade:** when Veo video clips exist (idle loop + bite per lion), replace the image swap with `<video>` (muted, playsinline), keeping the head-turn transform on the wrapper. Blend the clip's off-white background into paper.
@@ -104,7 +104,7 @@ Rule on top. "Say hello: email" (20px), GitHub / LinkedIn / Résumé links (mono
 ## Motion rules
 
 - Reduced motion is gentler, not frozen. Under `prefers-reduced-motion: reduce` all movement goes: no breathe, no follow, no bite, no page-turn rotation, no letter lift, no callout lift. Opacity fades stay: the photo book crossfades (opacity only, same .75s duration) instead of turning, and the hover-list preview keeps its opacity fade but drops the translate.
-- Nothing animates on load except, optionally, the intro.
+- Nothing animates on load except the intro and the lions' idle breathe (slow ambient motion, not an entrance).
 - **Intro — "Ink dots → hero" (build last):** ~1.4–1.8s, once per session (`sessionStorage`), skippable by any click/key/scroll, skipped with reduced motion. The red lion appears large in the center as a halftone of ink dots (`public/lions/red-dots.webp`), coming into focus from a soft blur and spreading from the center; color then develops outward from both eyes with feathered edges (masked radial gradients animated with `@property`); the lion glides down into its exact slot in the hero row (Framer Motion shared layout / FLIP); name, tagline, status and the yellow/black lions fade up in a short stagger. No red dots. The page is server-rendered underneath and readable without JS. Reference: canvas artboard "Intro A".
 
 ## Accessibility
@@ -117,7 +117,7 @@ Rule on top. "Say hello: email" (20px), GitHub / LinkedIn / Résumé links (mono
 
 ## Performance
 
-- Lion paintings: WebP with alpha, ≤ 300KB each, `loading="eager"` for the red one only.
+- Lion paintings: WebP with alpha, ≤ 300KB each, `loading="eager"` for the red one only, plus `red-open.webp`, which is also loaded eagerly so the first bite doesn't flicker.
 - Photos: ≤ 1000px long side, `loading="lazy"`.
 - No WebGL/Three.js on the home page. Lighthouse performance ≥ 90 on mobile.
 

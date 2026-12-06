@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { BITE_COOLDOWN, BREATHE_RANGE } from "@/lib/motion";
 import { LIONS_GROUP_LABEL } from "@/data/profile";
 
@@ -40,6 +40,19 @@ export default function Lions() {
   const lastBite = useRef<number[]>(LIONS.map(() => -Infinity));
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const frame = useRef(0);
+  const row = useRef<HTMLDivElement>(null);
+
+  // Pause the idle breathe while the row is off-screen (no work nobody can see). The
+  // attribute only exists once JS runs, so without JS the lions simply breathe.
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      el.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const canWatch = () => matchMedia(HOVER).matches && !matchMedia(REDUCE).matches;
 
@@ -99,6 +112,7 @@ export default function Lions() {
 
   return (
     <div
+      ref={row}
       role="group"
       aria-label={LIONS_GROUP_LABEL}
       onPointerMove={onRowMove}
