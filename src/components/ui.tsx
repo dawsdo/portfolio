@@ -1,0 +1,34 @@
+// Small shared pieces of the Paper & Ink home page.
+
+/** One home section: single 880px column, 32px side padding, 88px bottom padding. */
+export const SECTION = "mx-auto max-w-[880px] px-8 pb-[88px]";
+
+/** Standalone mono link with a 44px touch target. */
+export const TEXT_LINK =
+  "inline-flex min-h-11 items-center font-mono text-[0.8125rem] text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-ink";
+
+/** Screen-reader-only cue for links with target="_blank" (the visible cue is "↗"). */
+export function NewTabHint() {
+  return <span className="sr-only"> (opens in new tab)</span>;
+}
+
+/** "01 · Selected work ————" — mono label followed by a rule filling the row. */
+export function SectionLabel({ children }: { children: string }) {
+  return (
+    <h2 className="flex items-center gap-4 font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted">
+      <span className="shrink-0">{children}</span>
+      <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+    </h2>
+  );
+}
+
+/** Dashed slot for media that doesn't exist yet; shows the CONTENT.md placeholder text. */
+export function Placeholder({ children, className = "" }: { children: string; className?: string }) {
+  return (
+    <div
+      className={`flex items-center justify-center rounded-[6px] border border-dashed border-rule-2 bg-paper p-4 text-center font-mono text-xs text-muted ${className}`}
+    >
+      {children}
+    </div>
+  );
+}

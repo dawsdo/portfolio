@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { CaseStudyNav } from "@/components/CaseStudyNav";
 import { PROJECT_SLUGS } from "@/data/projects";
+import { NewTabHint } from "@/components/ui";
 
 type ProjectMeta = {
   slug: string;
@@ -75,7 +76,7 @@ const mdxComponents = {
     </h3>
   ),
   p: ({ children }: { children: React.ReactNode }) => (
-    <p className="mb-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-muted">
+    <p className="mb-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-2">
       {children}
     </p>
   ),
@@ -88,32 +89,32 @@ const mdxComponents = {
   }) => (
     <a
       href={href}
-      className="text-primary underline underline-offset-2 transition-colors duration-200 ease-linear-out hover:text-primary-hover"
+      className="text-ink underline decoration-rule-2 underline-offset-2 transition-colors duration-(--motion-lift) ease-(--motion-ease) hover:decoration-ink"
     >
       {children}
     </a>
   ),
   ul: ({ children }: { children: React.ReactNode }) => (
-    <ul className="mb-6 list-disc space-y-2 pl-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-muted">
+    <ul className="mb-6 list-disc space-y-2 pl-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-2">
       {children}
     </ul>
   ),
   ol: ({ children }: { children: React.ReactNode }) => (
-    <ol className="mb-6 list-decimal space-y-2 pl-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-muted">
+    <ol className="mb-6 list-decimal space-y-2 pl-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-2">
       {children}
     </ol>
   ),
   code: ({ children }: { children: React.ReactNode }) => (
-    <code className="rounded border border-hairline bg-surface-2 px-1.5 py-0.5 font-mono text-[13px] text-ink-muted">
+    <code className="rounded border border-rule bg-card px-1.5 py-0.5 font-mono text-[13px] text-ink-2">
       {children}
     </code>
   ),
   blockquote: ({ children }: { children: React.ReactNode }) => (
-    <blockquote className="mb-6 border-l-2 border-hairline-strong pl-4 italic text-ink-subtle">
+    <blockquote className="mb-6 border-l-2 border-rule-2 pl-4 italic text-muted">
       {children}
     </blockquote>
   ),
-  hr: () => <hr className="my-8 border-0 border-t border-hairline" />,
+  hr: () => <hr className="my-8 border-0 border-t border-rule" />,
   strong: ({ children }: { children: React.ReactNode }) => (
     <strong className="font-semibold text-ink">{children}</strong>
   ),
@@ -149,12 +150,12 @@ export default async function ProjectPage({ params }: Props) {
   const source = getMDXSource(slug);
 
   return (
-    <main>
+    <main id="main">
       {/* Back link */}
       <nav className="mx-auto max-w-[960px] px-6 pt-8 sm:px-10 sm:pt-10 lg:px-16">
         <Link
           href="/#work"
-          className="inline-flex items-center gap-1.5 rounded-sm text-sm text-ink-subtle transition-colors duration-200 ease-linear-out hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus"
+          className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted transition-colors duration-(--motion-lift) ease-(--motion-ease) hover:text-ink"
         >
           ← Back to all work
         </Link>
@@ -165,7 +166,7 @@ export default async function ProjectPage({ params }: Props) {
         <h1 className="text-[40px] font-semibold leading-[1.15] tracking-[-1.0px] text-ink">
           {meta.title}
         </h1>
-        <p className="mt-3 font-mono text-xs text-ink-subtle">
+        <p className="mt-3 font-mono text-xs text-muted">
           {meta.dates} · {meta.context}
         </p>
         <ul
@@ -175,7 +176,7 @@ export default async function ProjectPage({ params }: Props) {
           {meta.tags.map((tag) => (
             <li
               key={tag}
-              className="inline-flex items-center rounded-md border border-hairline bg-surface-2 px-2.5 py-1 text-xs text-ink-lavender"
+              className="inline-flex items-center rounded-md border border-rule bg-card px-2.5 py-1 text-xs text-ink-2"
             >
               {tag}
             </li>
@@ -186,16 +187,17 @@ export default async function ProjectPage({ params }: Props) {
             href={meta.repo}
             target="_blank"
             rel="noreferrer"
-            className="mt-5 inline-flex items-center gap-1.5 rounded-sm text-sm text-ink-subtle transition-colors duration-200 ease-linear-out hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-focus"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-sm text-sm text-muted transition-colors duration-(--motion-lift) ease-(--motion-ease) hover:text-ink"
           >
-            View repo ↗
+            View repo <span aria-hidden="true">↗</span>
+            <NewTabHint />
           </a>
         )}
       </header>
 
       {/* Divider */}
       <div className="mx-auto max-w-[960px] px-6 sm:px-10 lg:px-16">
-        <hr className="border-0 border-t border-hairline" />
+        <hr className="border-0 border-t border-rule" />
       </div>
 
       {/* Prose */}
@@ -203,7 +205,7 @@ export default async function ProjectPage({ params }: Props) {
         {source ? (
           <MDXRemote source={source} components={mdxComponents} />
         ) : (
-          <p className="text-lg text-ink-subtle">Content not found.</p>
+          <p className="text-lg text-muted">Content not found.</p>
         )}
       </article>
 

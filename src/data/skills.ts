@@ -1,25 +1,16 @@
-// Single source of truth for Dawson's stack — used by the Stack section (src/components/Stack.tsx).
+// The toolkit pills, in display order (CONTENT.md "04 · Toolkit").
 
-export const LANGUAGES = [
-  "Python",
+export const TOOLKIT = [
   "TypeScript",
-  "Go",
-  "OCaml",
-  "C++",
-  "Java",
-  "SQL",
-  "HTML/CSS",
-];
-
-export const FRAMEWORKS_AND_TOOLS = [
   "React",
   "Next.js",
-  "Flask",
-  "AWS",
-  "Docker",
-  "PostgreSQL",
   "Prisma",
-  "YOLOv8",
-  "OpenCV",
-  "Pandas",
-];
+  "PostgreSQL",
+  "Python",
+  "Flask",
+  "Docker",
+  "AWS",
+  "Tailwind",
+  "Vitest",
+  "GitHub Actions",
+] as const;

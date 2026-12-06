@@ -84,7 +84,7 @@ export default function Terminal404() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-20">
+    <main id="main" className="flex min-h-screen items-center justify-center px-6 py-20">
       <h1 className="sr-only">404 — Page not found</h1>
 
       {/* Announces command output to screen readers without duplicating visible history */}
@@ -93,15 +93,15 @@ export default function Terminal404() {
       </div>
 
       <div className="w-full max-w-xl">
-        <div className="overflow-hidden rounded-xl border border-hairline bg-surface-1">
+        <div className="overflow-hidden rounded-xl border border-rule bg-card">
           {/* macOS title bar */}
-          <div className="flex items-center border-b border-hairline bg-surface-2 px-4 py-3">
+          <div className="flex items-center border-b border-rule bg-card-2 px-4 py-3">
             <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="block h-3 w-3 rounded-full bg-[#FF5F57]" />
-              <span className="block h-3 w-3 rounded-full bg-[#FEBC2E]" />
-              <span className="block h-3 w-3 rounded-full bg-[#28C840]" />
+              <span className="block h-3 w-3 rounded-full bg-ink" />
+              <span className="block h-3 w-3 rounded-full bg-muted" />
+              <span className="block h-3 w-3 rounded-full bg-rule-2" />
             </div>
-            <span className="flex-1 text-center font-mono text-xs text-ink-subtle">
+            <span className="flex-1 text-center font-mono text-xs text-muted">
               dawson@portfolio — 404
             </span>
           </div>
@@ -112,18 +112,18 @@ export default function Terminal404() {
             onClick={() => inputRef.current?.focus()}
           >
             {/* Script header */}
-            <p className="text-ink-subtle">$ ./find-page.sh</p>
-            <p className="text-ink-subtle">searching…</p>
-            <p className="mt-1 text-[#e85b4a]">error: 404 — route not found</p>
+            <p className="text-muted">$ ./find-page.sh</p>
+            <p className="text-muted">searching…</p>
+            <p className="mt-1 text-ink">error: 404 — route not found</p>
 
             {/* Route list — always visible, always keyboard/click navigable */}
-            <p className="mt-4 text-ink-muted">available routes:</p>
+            <p className="mt-4 text-ink-2">available routes:</p>
             <nav aria-label="Site pages">
               <ol className="mt-2 list-none space-y-1.5">
                 {ROUTES.map((route) => (
                   <li key={route.num} className="flex items-center gap-3">
                     <span
-                      className="w-4 select-none text-right text-primary"
+                      className="w-4 select-none text-right text-muted"
                       aria-hidden="true"
                     >
                       {route.num}
@@ -133,7 +133,7 @@ export default function Terminal404() {
                         href={route.path}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-sm text-ink transition-colors duration-150 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-focus"
+                        className="rounded-sm text-ink underline-offset-4 transition-colors duration-(--motion-lift) ease-(--motion-ease) hover:underline"
                       >
                         {route.label}
                         <span className="sr-only"> (opens in new tab)</span>
@@ -141,7 +141,7 @@ export default function Terminal404() {
                     ) : (
                       <Link
                         href={route.path}
-                        className="rounded-sm text-ink transition-colors duration-150 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-focus"
+                        className="rounded-sm text-ink underline-offset-4 transition-colors duration-(--motion-lift) ease-(--motion-ease) hover:underline"
                       >
                         {route.label}
                       </Link>
@@ -156,19 +156,17 @@ export default function Terminal404() {
               <div className="mt-4 space-y-1" aria-hidden="true">
                 {history.map((entry, i) =>
                   entry.kind === "input" ? (
-                    <p key={i} className="text-ink-subtle">
-                      <span className="text-primary">$</span> {entry.value}
+                    <p key={i} className="text-muted">
+                      <span className="text-muted">$</span> {entry.value}
                     </p>
                   ) : (
                     <p
                       key={i}
                       className={[
                         "whitespace-pre",
-                        entry.variant === "error"
-                          ? "text-[#e85b4a]"
-                          : entry.variant === "success"
-                          ? "text-success"
-                          : "text-ink-subtle",
+                        entry.variant === "error" || entry.variant === "success"
+                          ? "text-ink"
+                          : "text-muted",
                       ].join(" ")}
                     >
                       {entry.text}
@@ -183,7 +181,7 @@ export default function Terminal404() {
               <label htmlFor={inputId} className="sr-only">
                 Type a number 1–6 or a page name and press Enter to navigate. Type ls or help to list routes.
               </label>
-              <span className="select-none text-primary" aria-hidden="true">$</span>
+              <span className="select-none text-muted" aria-hidden="true">$</span>
               <input
                 id={inputId}
                 ref={inputRef}
@@ -195,7 +193,7 @@ export default function Terminal404() {
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                className="flex-1 bg-transparent text-ink caret-primary outline-none placeholder:text-ink-tertiary"
+                className="flex-1 bg-transparent text-ink caret-ink placeholder:text-muted"
                 placeholder="type a number or name…"
               />
             </form>

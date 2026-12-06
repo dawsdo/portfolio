@@ -1,0 +1,41 @@
+## The problem
+
+AI tools are great at handing students a finished answer and terrible at teaching them how to get there. A student who pastes broken code into a chatbot usually gets corrected code back, learns nothing, and is no better prepared for the exam. [placeholder: optional line on how your courses handle AI tools today]
+
+Maieutics takes the opposite approach. It's named after Socrates' method of teaching by asking questions. It reviews a student's code inside Canvas, explains what's wrong, and gives hints and guiding questions instead of rewriting the code. The goal is a tool instructors would actually want their students to use.
+
+## What it does
+
+- **Reviews code where students already work.** It plugs into Canvas, so there's no new site to learn.
+- **Explains errors and hints instead of fixing them.** It points to the line and the concept, asks a question that nudges the student toward the fix, and never hands back the corrected code.
+- **Teaches against the instructor's rubric.** Explanations are grounded in what the instructor actually grades, and the tool generates its own comprehension questions from the student's responses.
+- **Shows instructors the process, not just the result.** Sessions, including the code a student submitted along the way, are saved so instructors can see how a student worked through a problem.
+- **Supports Python and Java** to start. C++ is on the list for later.
+
+## Constraints that shaped it
+
+- **The model has to run locally.** The university allows a locally hosted model with no internet access, so student code never leaves our control. That rules out the big hosted APIs.
+- **No budget.** The project has no funding, so we can't rent large GPUs. That limits how big a model we can run, and it drives most of our architecture decisions.
+- **Model choice.** The model must run locally and can't come from a vendor the university won't approve. We're currently testing an open Gemma model. [placeholder: confirm the model you shipped with]
+
+## How it's built
+
+- **Backend:** a Docker environment with Python and Java linters, then the local model. Running it in Docker means any machine can run the same setup.
+- **Frontend:** TypeScript and React. [placeholder: one or two lines on the interface: IDE-style layout, hint panel, etc.]
+- **Planned: a second-opinion check.** Before a response reaches a student, other agents check it for prompt injection, leaked solutions and made-up facts. [placeholder: update when this is built]
+
+## A decision I argued for: web, not desktop
+
+Part of the team wanted Maieutics as a downloadable desktop app. I argued for a web app. Our lack of funding limits how big a model we can run, not how we deliver the app, so a desktop app doesn't solve the real problem. And the whole point is meeting students inside Canvas, which is a web integration anyway. [placeholder: what the team decided and why]
+
+## My role
+
+I'm the team's full-stack and support engineer. I took on building the backend when nobody had claimed it, and I'm building the frontend. [placeholder: two or three specific things you built, with links to your pull requests once the repo is public]
+
+## The team
+
+Built for CS 499 at UAB with Alex Etheridge (AI selection and training), Matthew White (API contracts and the Docker backend environment), Hao Phung and Isaiah Stewart. [placeholder: Hao's and Isaiah's roles]
+
+## Status
+
+In progress, fall 2026. [placeholder: what's working today, and what's left before the end of the semester]

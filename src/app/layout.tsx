@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
+import { motionCssVars } from "@/lib/motion";
 
 // Variable font: `axes` (optical size) requires the full weight range, which covers
 // the 400/500/600 DESIGN.md uses.
@@ -32,8 +33,16 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${newsreader.variable} ${jetbrainsMono.variable} h-full`}
+      style={motionCssVars}
     >
       <body className="min-h-full bg-paper font-serif text-ink antialiased">
+        {/* First focusable element; every page's <main> has id="main". */}
+        <a
+          href="#main"
+          className="sr-only font-mono text-[0.8125rem] text-ink underline decoration-rule-2 underline-offset-4 focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-[6px] focus:border focus:border-rule focus:bg-card focus:px-4"
+        >
+          Skip to content
+        </a>
         <Nav />
         {children}
       </body>

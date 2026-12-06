@@ -1,0 +1,11 @@
+{
+  "slug": "maieutics",
+  "title": "Maieutics",
+  "dates": "2026",
+  "context": "Team capstone · CS 499, UAB",
+  "tags": ["TypeScript", "React", "Docker", "Python", "Java", "Local LLM", "Canvas"],
+  "metrics": "",
+  "metricsSegments": [],
+  "description": "A Canvas-integrated code-review tutor that gives students hints instead of rewritten code, running on a locally hosted model in Docker.",
+  "status": "published"
+}

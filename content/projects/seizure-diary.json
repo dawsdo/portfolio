@@ -1,14 +1,14 @@
 {
   "slug": "seizure-diary",
-  "title": "Seizure Diary Platform",
+  "title": "Seizure Diary",
   "dates": "Jan 2026 – Present",
   "context": "Personal project",
-  "tags": ["Next.js", "React", "PostgreSQL", "Prisma", "OAuth 2.0"],
-  "metrics": "Per-user data isolation · Type-safe schemas · OAuth 2.0",
+  "tags": ["Next.js", "React", "PostgreSQL", "Prisma", "Better Auth (Google OAuth)"],
+  "metrics": "Per-user data isolation · Type-safe schemas · Better Auth (Google OAuth)",
   "metricsSegments": [
     [{ "text": "Per-user data isolation" }],
     [{ "text": "Type-safe schemas" }],
-    [{ "text": "OAuth 2.0" }]
+    [{ "text": "Better Auth (Google OAuth)" }]
   ],
   "description": "A health platform for patients to log structured seizure events.",
   "status": "published"

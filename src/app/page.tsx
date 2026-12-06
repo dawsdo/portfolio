@@ -1,23 +1,23 @@
 import Hero from "@/components/Hero";
-import SelectedWorkSection from "@/components/SelectedWorkSection";
+import Work from "@/components/Work";
 import About from "@/components/About";
-import WorkHistory from "@/components/WorkHistory";
-import Stack from "@/components/Stack";
-import Contact from "@/components/Contact";
+import Experience from "@/components/Experience";
+import Toolkit from "@/components/Toolkit";
+import Footer from "@/components/Footer";
 
-// Single page: the old /about, /projects, /experience and /contact routes redirect to
-// these sections' ids (#work, #about, #experience, #contact) via next.config.ts.
+// Single page in DESIGN.md's order. The old /about, /projects, /experience and /contact
+// routes redirect to #about, #work, #experience and #contact via next.config.ts.
 export default function Home() {
   return (
-    <main>
-      <Hero />
-      <SelectedWorkSection />
-      <About />
-      <WorkHistory />
-      <Stack />
-      {/* Computed on the server (at build time for this static page) and passed down so
-          the client component hydrates with the same value — no build-vs-visitor mismatch. */}
-      <Contact year={new Date().getFullYear()} />
-    </main>
+    <>
+      <main id="main">
+        <Hero />
+        <Work />
+        <About />
+        <Experience />
+        <Toolkit />
+      </main>
+      <Footer />
+    </>
   );
 }

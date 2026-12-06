@@ -1,6 +1,6 @@
 {
   "slug": "cloud-files",
-  "title": "AWS Cloud File Distribution",
+  "title": "Cloud File Distribution",
   "dates": "Mar 2025 – May 2025",
   "context": "Personal project",
   "tags": ["Python", "Flask", "EC2", "AWS Lambda", "S3", "SES", "MySQL"],

@@ -1,7 +1,9 @@
-# CONTENT.md — the only source of facts
+# CONTENT.md — the source of the site's short copy
 
-Every name, date, role, number, link and sentence on the site comes from this file.
+This file is the source for the site's short copy: the home page, project cards, menus and captions.
+Every name, date, role, number, link and sentence in that copy comes from this file.
 If something isn't here, don't write it: leave a visible `[placeholder]` and list it in your report.
+Each case study's `content/projects/<slug>.mdx` is written by Dawson and is the source for that project's long-form details.
 Items marked `[KEEP EXISTING]` already exist in the repo's data files (`src/data/...`): reuse those values, don't retype them.
 
 ## Identity
@@ -29,8 +31,8 @@ Items marked `[KEEP EXISTING]` already exist in the repo's data files (`src/data
 - Description: A privacy-first app for logging seizures, tracking medications and getting ready for doctor visits. Built for real users, so the work is mostly security, accessibility and data integrity.
 - One decision: Capped auth request bodies at 16 KiB, closing an unauthenticated memory-exhaustion path on the live site.
 - Metric: [placeholder — a result with a baseline, before → after]
-- Stack: Next.js · Prisma · Postgres · Better Auth · Sentry
-- Links: case study [KEEP EXISTING path], live site [KEEP EXISTING]
+- Stack: Next.js · Prisma · Postgres · Better Auth (Google OAuth) · Sentry
+- Links: case study [KEEP EXISTING path], live site https://seizure-diary.vercel.app
 - Demo: client-only quick log with sample data. Types: Focal, Absence, Tonic-clonic. Starting entries: Absence · 9:14 AM, Focal · Yesterday. Label: "Try it · sample data, nothing is saved". Nothing is persisted or sent anywhere.
 - Privacy line: Only you can see your entries: every query is scoped to your account, and nothing is sold or shared.
 - Callout: label "Security · one decision", figure "16 KiB", text "cap on auth request bodies, closing an unauthenticated memory-exhaustion path on the live site."
@@ -48,7 +50,7 @@ Items marked `[KEEP EXISTING]` already exist in the repo's data files (`src/data
 - Media: [placeholder — screenshot of a hint thread]
 
 ### Cloud File Distribution
-- Meta: Course project · 2025
+- Meta: Personal project · 2025
 - Description: Hybrid AWS app: Flask on EC2 for steady traffic, Lambda for file events, and time-limited S3 links delivered by SES.
 - Media: [placeholder — diagram or screenshot]
 
@@ -121,5 +123,5 @@ TypeScript, React, Next.js, Prisma, PostgreSQL, Python, Flask, Docker, AWS, Tail
 
 - Say hello: [email]
 - Links: GitHub, LinkedIn, Résumé
-- Line: Built by hand with Next.js · © 2026 Dawson Do
+- Line: Built by hand with Next.js · © {current year} Dawson Do
 - Listening line: later phase (needs Spotify)

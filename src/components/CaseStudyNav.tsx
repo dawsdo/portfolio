@@ -50,7 +50,7 @@ export function CaseStudyNav({ currentSlug }: { currentSlug: string }) {
       aria-label="Case study navigation"
       className="mx-auto max-w-[720px] px-6 sm:px-10 lg:px-16"
     >
-      <hr className="border-0 border-t border-hairline" />
+      <hr className="border-0 border-t border-rule" />
       <div className="flex items-start justify-between gap-6 pb-24 pt-8">
         <CaseStudyNavLink direction="prev" {...prev} />
         <CaseStudyNavLink direction="next" {...next} />

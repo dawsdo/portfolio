@@ -15,6 +15,10 @@
   /* Fonts — next/font variables are set on <html> in layout.tsx */
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* The only two shadows allowed (DESIGN.md "Tokens") */
+  --shadow-float: 0 6px 20px rgba(27, 26, 23, 0.1);
+  --shadow-page: 0 10px 30px rgba(27, 26, 23, 0.12);
 }
 
 html,
@@ -29,15 +33,118 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Visible focus ring everywhere (DESIGN.md "Accessibility") */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+/* ── Home ─────────────────────────────────────────────────────────────────
+   Curves and durations come from src/lib/motion.ts via the --motion-*
+   custom properties set on <html> in layout.tsx. */
+
+/* Hover-only effects run only where a real hover exists (mouse or trackpad), so a tap
+   on a touch screen never leaves a letter lifted or a photo stuck in color. Focus
+   states sit outside this query and apply everywhere. */
+
+/* Hero name: each letter lifts on hover */
+.letter-lift {
+  display: inline-block;
+  transition: transform var(--motion-lift) var(--motion-ease);
+}
+
+/* Lions and photos: grayscale until hovered/focused (or, for the book, turned) */
+.lion-img {
+  filter: grayscale(1) contrast(1.05);
+  transition: filter var(--motion-callout) var(--motion-ease);
+}
+.lion:focus-visible .lion-img {
+  filter: none;
+}
+.book-photo,
+.earned-color {
+  filter: grayscale(1);
+  transition: filter var(--motion-callout) var(--motion-ease);
+}
+.book[data-colored="true"] .book-photo {
+  filter: none;
+}
+
+/* Featured card: the 16 KiB callout lifts when the media row is hovered */
+.callout {
+  box-shadow: var(--shadow-float);
+  transition:
+    transform var(--motion-callout) var(--motion-ease),
+    box-shadow var(--motion-callout) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .letter-lift:hover {
+    transform: translateY(-7px);
+  }
+  .lion:hover .lion-img,
+  .book:hover .book-photo,
+  .earned-color:hover {
+    filter: none;
+  }
+  .media-row:hover .callout {
+    transform: translate(-10px, -8px);
+    box-shadow: var(--shadow-page);
+  }
+}
+
+/* Hover-list preview swap: only applied after the visitor interacts */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.swap-in {
+  animation: fade-up var(--motion-swap) var(--motion-ease);
+}
+
+/* Mobile menu: <details> without the default marker */
+.nav-menu > summary {
+  list-style: none;
+}
+.nav-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Reduced motion is gentler, not frozen: movement goes, opacity fades stay.
+   (The photo book's crossfade is handled in PhotoBook.tsx.) */
+@media (prefers-reduced-motion: reduce) {
+  .letter-lift,
+  .lion-img,
+  .book-photo,
+  .earned-color,
+  .callout {
+    transition: none;
+  }
+  .letter-lift:hover,
+  .media-row:hover .callout {
+    transform: none;
+  }
+  .swap-in {
+    animation-name: fade-in;
+  }
+}
+
 /* ── CaseStudyNav ─────────────────────────────────────────────────────── */
 
 .cs-nav-arrow {
   display: inline-block;
-  transition: transform 200ms ease-out;
+  transition: transform var(--motion-lift) var(--motion-ease);
 }
 
 .cs-nav-link-title {
-  transition: color 200ms ease-out;
+  transition: color var(--motion-lift) var(--motion-ease);
 }
 
 /* Hover effects only on pointer devices that support true hover */

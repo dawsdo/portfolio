@@ -7,7 +7,7 @@ Reference mockup: https://claude.ai/artifact/FjYXyFuEecPw311AmJhZC5
 ## Principles
 
 1. Calm first. One column, lots of paper, nothing moves until the visitor does something.
-2. Color is earned. The page is monotone; color appears only on the lion paintings and photos, and only after interaction (hover, tap, flip).
+2. Color is earned. The page is monotone; on the lion paintings and the performance photos, color appears only after interaction (hover, tap, flip). The headshot is the one exception: it is always in color.
 3. Craft over volume. Front-end skill shows in small precise details (lifting letters, the lions, the page turn), never in loud effects.
 4. Real over placeholder. Real photos, real screenshots, real numbers with baselines. If a fact is missing, leave a visible `[placeholder]`, never invent one.
 
@@ -81,7 +81,7 @@ Floating 84px round button bottom-right (`--card`, 1px rule, soft shadow) holdin
 A paper page (480px tall) with a second page peeking behind it. Photos `object-fit: contain` inside 16px padding. Click the page, use ← → buttons (44px round), or swipe (> 40px) to turn. Turning: the top page rotates around its left edge (`rotateY(0 → -180deg)`, `.75s cubic-bezier(.45,.05,.3,1)`, `perspective: 1800px`, backface hidden, back face is plain paper). Previous reverses it. Counter "03 / 08" + caption in mono, `aria-live="polite"`. Grayscale until hovered or first turned, then color.
 
 ### About text
-Beside the book: headshot (round, 72px) + "Hi, I'm Dawson.", bio paragraphs, then a small lion + one line about lion dance.
+Beside the book: headshot (round, 72px, always in color, per principle 2) + "Hi, I'm Dawson.", bio paragraphs, then a small lion + one line about lion dance.
 
 ### Experience list
 Rows with 40px mono monogram box, title (19px 500), org (16px ink-2), dates right (mono 12px muted), 1px rule between rows.
@@ -103,7 +103,7 @@ Rule on top. "Say hello: email" (20px), GitHub / LinkedIn / Résumé links (mono
 
 ## Motion rules
 
-- Every animation is skipped under `prefers-reduced-motion: reduce`: no breathe, no follow, no bite, no page-turn animation (photos swap instantly), no letter lift.
+- Reduced motion is gentler, not frozen. Under `prefers-reduced-motion: reduce` all movement goes: no breathe, no follow, no bite, no page-turn rotation, no letter lift, no callout lift. Opacity fades stay: the photo book crossfades (opacity only, same .75s duration) instead of turning, and the hover-list preview keeps its opacity fade but drops the translate.
 - Nothing animates on load except, optionally, the intro.
 - **Intro — "Ink dots → hero" (build last):** ~1.4–1.8s, once per session (`sessionStorage`), skippable by any click/key/scroll, skipped with reduced motion. The red lion appears large in the center as a halftone of ink dots (`public/lions/red-dots.webp`), coming into focus from a soft blur and spreading from the center; color then develops outward from both eyes with feathered edges (masked radial gradients animated with `@property`); the lion glides down into its exact slot in the hero row (Framer Motion shared layout / FLIP); name, tagline, status and the yellow/black lions fade up in a short stagger. No red dots. The page is server-rendered underneath and readable without JS. Reference: canvas artboard "Intro A".
 

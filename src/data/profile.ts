@@ -1,4 +1,33 @@
-// Single source of truth for Dawson's bio facts used in the About section.
+// Identity, contact and About copy. Every value comes from CONTENT.md; email and
+// LinkedIn are the values the old Contact section used ([KEEP EXISTING]).
 
-export const GRADUATION = "December 2026";
-export const INTERNSHIP_TARGET = "Spring and Summer 2027 software engineering internships";
+export const NAME = "Dawson Do";
+export const WORDMARK = "dawsdo";
+export const TAGLINE = "A lifetime student, drawn to how systems work under the hood.";
+export const STATUS = [
+  "Open to Spring & Summer 2027 internships",
+  "Graduating Dec 2026",
+  "Alabama",
+] as const;
+
+export const EMAIL = "dsdoapps@gmail.com";
+export const GITHUB = { href: "https://github.com/dawsdo", display: "github.com/dawsdo" };
+export const LINKEDIN = { href: "https://linkedin.com/in/dsdo" };
+export const RESUME_HREF = "/resume.pdf";
+
+export const GREETING = "Hi, I'm Dawson.";
+export const BIO = [
+  "I'm a CS student at UAB studying systems, the cloud, and applied ML, still chasing the same question I had at seven, staring at a screen of assembly code on the family computer and wondering what on earth it was.",
+  "Soccer taught me most of what isn't on the resume: how to be sociable, how to get out of my comfort zone, and how to take steps toward caring for myself and my future when it feels uncertain.",
+  "Right now that future looks like exploring GPU-accelerated computing for data science and ML workflows, graduating December 2026, and looking for Spring and Summer 2027 software engineering internships.",
+] as const;
+export const LION_LINE =
+  "The lion is for my years as Lion Dance Captain. In lion dance, painting the eyes is what brings the lion to life.";
+
+export const LIONS_CAPTION = "Three lions, one team · bring your cursor close, or tap one";
+export const LIONS_GROUP_LABEL =
+  "Our team's three lion-dance heads, painted: yellow, red and black";
+
+/** CONTENT.md: "© {current year}". Computed at build/render time, never hardcoded. */
+export const footerLine = () =>
+  `Built by hand with Next.js · © ${new Date().getFullYear()} Dawson Do`;

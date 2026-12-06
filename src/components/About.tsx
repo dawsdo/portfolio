@@ -1,76 +1,45 @@
-"use client";
-
-import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { GRADUATION, INTERNSHIP_TARGET } from "@/data/profile";
-import { EASE_OUT } from "@/lib/motion";
-
-const COPY = [
-  "I'm a CS student at UAB studying systems, the cloud, and applied ML, still chasing the same question I had at seven, staring at a screen of assembly code on the family computer and wondering what on earth it was.",
-  "Soccer taught me most of what isn't on the resume: how to be sociable, how to get out of my comfort zone, and how to take steps toward caring for myself and my future when it feels uncertain.",
-  `Right now that future looks like exploring GPU-accelerated computing for data science and ML workflows, graduating ${GRADUATION}, and looking for ${INTERNSHIP_TARGET}.`,
-];
+import { BIO, GREETING, LION_LINE } from "@/data/profile";
+import { SECTION, SectionLabel } from "@/components/ui";
+import PhotoBook from "@/components/PhotoBook";
 
 export default function About() {
-  const prefersReducedMotion = useReducedMotion();
-
-  const initial = prefersReducedMotion
-    ? { opacity: 1, y: 0 }
-    : { opacity: 0, y: 8 };
-  const inView = { opacity: 1, y: 0 };
-  const t = (delay: number) => ({
-    duration: 0.4,
-    ease: EASE_OUT,
-    delay: prefersReducedMotion ? 0 : delay,
-  });
-
-  const viewport = { once: true, amount: 0.2 } as const;
-
   return (
-    <section
-      id="about"
-      className="mx-auto max-w-[1280px] px-6 pt-12 pb-20 sm:px-10 sm:pt-16 sm:pb-24 lg:px-16"
-    >
-      <motion.h2
-        initial={initial}
-        whileInView={inView}
-        viewport={viewport}
-        transition={t(0)}
-        className="text-[28px] font-semibold leading-[1.2] tracking-[-0.6px] text-ink"
-      >
-        About me
-      </motion.h2>
+    <section id="about" className={SECTION}>
+      <SectionLabel>02 · About</SectionLabel>
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-10 lg:mt-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
-        <motion.div
-          initial={initial}
-          whileInView={inView}
-          viewport={viewport}
-          transition={t(0.05)}
-          className="relative aspect-square w-full max-w-[360px] overflow-hidden rounded-xl border border-hairline"
-        >
-          <Image
-            src="/dawson.jpg"
-            alt="Dawson Do"
-            fill
-            sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </motion.div>
+      <div className="mt-10 grid items-start gap-12 md:grid-cols-2">
+        <PhotoBook />
 
-        <div className="max-w-[52ch] space-y-6 lg:space-y-7">
-          {COPY.map((paragraph, i) => (
-            <motion.p
-              key={i}
-              initial={initial}
-              whileInView={inView}
-              viewport={viewport}
-              transition={t(0.05 * (i + 1))}
-              className="text-lg leading-[1.5] tracking-[-0.01em] text-ink"
-            >
+        <div>
+          <div className="flex items-center gap-4">
+            <Image
+              src="/dawson.jpg"
+              width={72}
+              height={72}
+              alt=""
+              className="h-[72px] w-[72px] rounded-full object-cover"
+            />
+            <h3 className="text-2xl font-medium text-ink">{GREETING}</h3>
+          </div>
+
+          {BIO.map((paragraph) => (
+            <p key={paragraph} className="mt-5 text-[1.0625rem] leading-[1.6] text-ink-2">
               {paragraph}
-            </motion.p>
+            </p>
           ))}
+
+          <div className="mt-8 flex items-center gap-4 border-t border-rule pt-6">
+            <Image
+              src="/lions/red.webp"
+              width={849}
+              height={1100}
+              alt=""
+              sizes="48px"
+              className="earned-color h-auto w-12 shrink-0"
+            />
+            <p className="text-[0.9375rem] leading-[1.5] text-ink-2">{LION_LINE}</p>
+          </div>
         </div>
       </div>
     </section>

@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
       { source: "/experience", destination: "/#experience", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
       { source: "/projects", destination: "/#work", permanent: true },
+      // The drone case study was removed; old links go to Collision CV.
+      { source: "/projects/drone", destination: "/projects/collision-cv", permanent: true },
     ];
   },
 };

@@ -16,22 +16,25 @@ npm run dev        # dev server on :3000
 npm run build      # production build
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint (flat config, eslint-config-next)
-npm test           # node:test unit tests (src/**/*.test.mjs; Node strips TS types on import)
+npm test           # node:test unit tests (src/**/*.test.mjs; Node strips TS types on import); runs zero tests until the testing task
 pre-commit run --all-files   # gitleaks + hygiene + tsc + eslint
 ```
 
 Pre-commit hooks run tsc and eslint on every commit touching .ts/.tsx. Fix root causes;
-targeted, commented rule exceptions are acceptable for deliberate patterns (see the
-post-hydration random quote in `src/components/Contact.tsx`).
+targeted, commented rule exceptions are acceptable for deliberate patterns.
 
 ## Architecture
 
-- `src/app/` — App Router pages: home, about, projects (+ `[slug]` MDX case studies),
-  experience, contact, and a custom 404 (`Terminal404`).
-- `src/data/` — single sources of truth (`skills.ts`, `profile.ts`, `projects.ts`)
-  shared by UI components. Add new bio/stack facts HERE, not
-  inline. `projects.ts` holds the case-study slug list/order; adding a project means
-  adding its slug there plus `content/projects/<slug>.json` + `.mdx`.
+- `src/app/` — App Router routes: the single-page home, `/projects/[slug]` MDX case
+  studies, and a custom 404 (`Terminal404`). `redirects()` in `next.config.ts` sends
+  /about, /projects, /experience and /contact to home anchors, and /projects/drone to
+  /projects/collision-cv. `/journal` comes later.
+- `src/data/` — code-side copies of CONTENT.md's facts (`profile.ts`, `projects.ts`,
+  `experience.ts`, `skills.ts`, `book.ts`) shared by UI components; they must match
+  CONTENT.md, the source of the short copy. Add new facts to CONTENT.md first, then
+  mirror them here; never inline them in components. `projects.ts` holds the
+  case-study slug list/order; adding a project means adding its slug there
+  plus `content/projects/<slug>.json` + `.mdx`.
 - `content/projects/*.json` + `.mdx` — project card data and case-study content.
 - `next.config.ts` — security headers (HSTS, X-Frame-Options DENY, nosniff,
   Referrer-Policy, Permissions-Policy). No CSP by design: Next inline scripts +
@@ -42,7 +45,10 @@ post-hydration random quote in `src/components/Contact.tsx`).
 
 - **Design system**: DESIGN.md at repo root is the source of truth for the look — read
   it before UI work. The Paper & Ink redesign replaces the old dark Linear-style design.
-- **Content**: CONTENT.md is the only source of facts. Never invent facts; if one is
+  Don't use the frontend-design skill; DESIGN.md is final.
+- **Content**: CONTENT.md is the source for the site's short copy (home page, cards,
+  menus, captions); each case study's `content/projects/<slug>.mdx` is written by Dawson
+  and is the source for that project's long-form details. Never invent facts; if one is
   missing, leave a visible `[placeholder]`.
 - **Motion**: curves and durations per DESIGN.md, imported from `src/lib/motion.ts`
   (never copy an easing constant). Every animated element respects
@@ -50,8 +56,9 @@ post-hydration random quote in `src/components/Contact.tsx`).
   is a hard requirement, not a preference.
 - **A11y**: WCAG AA minimum. Focus traps + focus restore on dialogs, `aria-hidden` on
   decorative SVGs, real `<button>`s, `next/image` with alt text. Preserve this bar.
-- **Secrets**: server-side only, via `.env.local` (gitignored). Never expose env values
-  to client components.
+- **Secrets**: No secrets currently. Any future secret (e.g. a Spotify token for the
+  listening line) stays server-side only, in `.env.local` (gitignored) and Vercel
+  environment variables, and is never exposed to client components.
 - Tailwind v4: CSS-first config in `src/app/globals.css` (`@theme` block). There is no
   tailwind.config.js — don't create one.
 
@@ -59,7 +66,6 @@ post-hydration random quote in `src/components/Contact.tsx`).
 
 | Pri | Item |
 |-----|------|
-| P1 | Shared `src/lib/motion.ts`: `EASE` constant (~9 copies) + reduced-motion fade-up setup (~6 copies) |
 | P1 | Root `metadataBase` + OpenGraph/Twitter metadata in layout.tsx (needs production domain) |
 | P2 | Content-Security-Policy-Report-Only experiment |
 | P2 | Optional CI (typecheck + lint + build) |
