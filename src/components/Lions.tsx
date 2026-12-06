@@ -25,7 +25,6 @@ const HOVER = "(hover: hover) and (pointer: fine)";
 const TOUCH = "(hover: none), (pointer: coarse)"; // same query as the caption CSS
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const GREETING_GAP = 250; // ms between the three greeting bites
-const GAZE_TILT = 5; // max scroll-gaze rotateX, in degrees
 
 /**
  * Hook for Intro A (DESIGN.md "Motion rules"): resolves when the intro has finished.
@@ -56,7 +55,6 @@ export default function Lions() {
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const frame = useRef(0);
   const row = useRef<HTMLDivElement>(null);
-  const gazing = useRef(false);
 
   const canWatch = () => matchMedia(HOVER).matches && !matchMedia(REDUCE).matches;
 
@@ -79,16 +77,6 @@ export default function Lions() {
   const turnHeads = () => {
     frame.current = 0;
     const p = pointer.current;
-    // Touch scroll gaze: every head tilts with the row's position in the viewport
-    // (row below centre → look up, above → look down).
-    const box = gazing.current ? row.current?.getBoundingClientRect() : undefined;
-    if (!p && box) {
-      const t = clamp((box.top + box.height / 2 - innerHeight / 2) / (innerHeight / 2), 1);
-      heads.current.forEach((head) => {
-        if (head) head.style.transform = `perspective(900px) rotateX(${t * GAZE_TILT}deg)`;
-      });
-      return;
-    }
     heads.current.forEach((head, i) => {
       const box = buttons.current[i]?.getBoundingClientRect();
       if (!head || !box) return;
@@ -124,29 +112,16 @@ export default function Lions() {
     bite(i, e.timeStamp, e.detail > 0 && matchMedia(HOVER).matches ? { x: e.clientX, y: e.clientY } : undefined);
   };
 
-  // While the row is off-screen: pause the idle breathe (no work nobody can see) and, on
-  // touch, stop the scroll gaze. The attribute only exists once JS runs, so without JS
-  // the lions simply breathe. The scroll listener exists only while the row is visible.
-  const requestTurn = useEffectEvent(() => schedule());
+  // Pause the idle breathe while the row is off-screen (no work nobody can see). The
+  // attribute only exists once JS runs, so without JS the lions simply breathe.
   useEffect(() => {
     const el = row.current;
     if (!el) return;
-    const gaze = matchMedia(TOUCH).matches && !matchMedia(REDUCE).matches;
-    const onScroll = () => requestTurn();
     const io = new IntersectionObserver(([entry]) => {
       el.toggleAttribute("data-offscreen", !entry.isIntersecting);
-      if (!gaze || entry.isIntersecting === gazing.current) return;
-      gazing.current = entry.isIntersecting;
-      if (gazing.current) {
-        window.addEventListener("scroll", onScroll, { passive: true });
-        requestTurn();
-      } else window.removeEventListener("scroll", onScroll);
     });
     io.observe(el);
-    return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => io.disconnect();
   }, []);
 
   // Touch greeting: the first time the row is ≥60% in view, the lions bite in turn

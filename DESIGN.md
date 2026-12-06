@@ -66,9 +66,8 @@ States:
 - **Bite:** when the pointer enters a lion's zone (or on tap), it plays one bite (1.25s): pull back → lunge toward pointer (CSS vars `--lx/--ly`) with mouth open → overshoot down onto the pointer and snap shut → tug left/right → release and settle. Open-mouth painting is swapped in from 12%–36% of the animation. 1.5s cooldown per lion. Color turns on and stays on after the first bite.
 - **Touch** (only on `(hover: none), (pointer: coarse)`; mouse and trackpad unchanged): no watching or hover bite. Instead:
   - *Greeting bite:* the first time the row is at least 60% in view, the three lions each play one straight-ahead bite in turn (yellow, red, black, ~250ms apart) and their color turns on and stays. Once per page load. If the row is already in view on load, it waits until the page is idle (and, once it exists, until Intro A finishes). It uses the same 1.5s cooldown, so a tap mid-greeting doesn't double-bite.
-  - *Scroll gaze:* while the row is on screen, each head tilts slightly with scroll position (`rotateX`, up to 5°, same eased `.55s` transition as watching); nothing runs while the row is off-screen.
   - *Caption:* "Three lions, one team · tap a lion" replaces the cursor wording.
-  - *Reduced motion:* no greeting movement and no scroll gaze; the greeting just fades the three colors on.
+  - *Reduced motion:* no greeting movement; the greeting just fades the three colors on.
 - **Later upgrade:** when Veo video clips exist (idle loop + bite per lion), replace the image swap with `<video>` (muted, playsinline), keeping the head-turn transform on the wrapper. Blend the clip's off-white background into paper.
 
 ### Lion menu (replaces the chatbot)
@@ -109,7 +108,7 @@ Rule on top. "Say hello: email" (20px), GitHub / LinkedIn / Résumé links (mono
 ## Motion rules
 
 - Reduced motion is gentler, not frozen. Under `prefers-reduced-motion: reduce` all movement goes: no breathe, no follow, no bite, no page-turn rotation, no letter lift, no callout lift. Opacity fades stay: the photo book crossfades (opacity only, same .75s duration) instead of turning, and the hover-list preview keeps its opacity fade but drops the translate.
-- Nothing animates on load except the intro and the lions' idle breathe (slow ambient motion, not an entrance).
+- Nothing animates on load except the intro, the lions' idle breathe, and the one-time touch greeting bite.
 - **Intro — "Ink dots → hero" (build last):** ~1.4–1.8s, once per session (`sessionStorage`), skippable by any click/key/scroll, skipped with reduced motion. The red lion appears large in the center as a halftone of ink dots (`public/lions/red-dots.webp`), coming into focus from a soft blur and spreading from the center; color then develops outward from both eyes with feathered edges (masked radial gradients animated with `@property`); the lion glides down into its exact slot in the hero row (Framer Motion shared layout / FLIP); name, tagline, status and the yellow/black lions fade up in a short stagger. No red dots. The page is server-rendered underneath and readable without JS. Reference: canvas artboard "Intro A".
 
 ## Accessibility
