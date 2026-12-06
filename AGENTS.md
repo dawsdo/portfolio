@@ -29,6 +29,10 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
   studies, and a custom 404 (`Terminal404`). `redirects()` in `next.config.ts` sends
   /about, /projects, /experience and /contact to home anchors, and /projects/drone to
   /projects/collision-cv. `/journal` comes later.
+- `src/components/LionMenu.tsx` — the lion menu (DESIGN.md), mounted once in
+  `layout.tsx` so ⌘K / Ctrl+K works on every page. Native modal `<dialog>`
+  (showModal gives the focus trap and Escape); holds the "Leave a message" form,
+  posted to `src/lib/formspree.ts`. Hidden without JS; the footer mailto is the fallback.
 - `src/data/` — code-side copies of CONTENT.md's facts (`profile.ts`, `projects.ts`,
   `experience.ts`, `skills.ts`, `book.ts`) shared by UI components; they must match
   CONTENT.md, the source of the short copy. Add new facts to CONTENT.md first, then
