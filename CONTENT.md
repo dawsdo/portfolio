@@ -19,7 +19,8 @@ Items marked `[KEEP EXISTING]` already exist in the repo's data files (`src/data
 
 ## Hero lions
 
-- Caption: Three lions, one team · bring your cursor close, or tap one
+- Caption (mouse/trackpad): Three lions, one team · bring your cursor close, or tap one
+- Caption (touch devices): Three lions, one team · tap a lion
 - Group label (screen readers): Our team's three lion-dance heads, painted: yellow, red and black
 - Assets: `public/lions/red.webp`, `public/lions/red-open.webp`, `public/lions/yellow.webp`, `public/lions/black.webp`
 - Yellow and black open-mouth paintings: [pending — use closed images, no mouth swap for those two]

@@ -79,6 +79,19 @@ body {
   transform-origin: 50% 100%;
   animation: lion-breathe var(--breathe, 4.2s) ease-in-out infinite alternate;
 }
+/* Lion caption: touch wording on devices that can't hover. Same query as Lions.tsx. */
+.caption-touch {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .caption-pointer {
+    display: none;
+  }
+  .caption-touch {
+    display: inline;
+  }
+}
+
 /* Lions.tsx sets data-offscreen while the row is scrolled out of view. */
 [data-offscreen] .lion-breathe {
   animation-play-state: paused;

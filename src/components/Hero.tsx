@@ -33,7 +33,11 @@ export default function Hero() {
       </ul>
 
       <Lions />
-      <p className="mt-4 text-center font-mono text-[0.6875rem] text-muted">{LIONS_CAPTION}</p>
+      {/* CSS picks the caption (works without JS, no hydration mismatch). */}
+      <p className="mt-4 text-center font-mono text-[0.6875rem] text-muted">
+        <span className="caption-pointer">{LIONS_CAPTION.pointer}</span>
+        <span className="caption-touch">{LIONS_CAPTION.touch}</span>
+      </p>
     </section>
   );
 }

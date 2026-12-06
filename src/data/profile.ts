@@ -24,7 +24,11 @@ export const BIO = [
 export const LION_LINE =
   "The lion is for my years as Lion Dance Captain. In lion dance, painting the eyes is what brings the lion to life.";
 
-export const LIONS_CAPTION = "Three lions, one team · bring your cursor close, or tap one";
+/** Hero lion caption: `pointer` for mouse/trackpad, `touch` for phones and tablets. */
+export const LIONS_CAPTION = {
+  pointer: "Three lions, one team · bring your cursor close, or tap one",
+  touch: "Three lions, one team · tap a lion",
+};
 export const LIONS_GROUP_LABEL =
   "Our team's three lion-dance heads, painted: yellow, red and black";
 

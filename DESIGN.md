@@ -64,6 +64,11 @@ States:
 - **Idle:** grayscale (`filter: grayscale(1) contrast(1.05)`), slow "breathe" (scale 1.015, 4.2–5.1s, staggered per lion). The breathe is treated as decorative under WCAG 2.2.2 (a 1.5% scale, off under reduced motion), so it has no pause control.
 - **Watching:** while the pointer is over the row, each head turns toward it with `perspective(900px) rotateY/rotateX` plus a small translate, eased `.55s cubic-bezier(.2,.8,.2,1)`. Track pointer with `requestAnimationFrame`, not per-event setState.
 - **Bite:** when the pointer enters a lion's zone (or on tap), it plays one bite (1.25s): pull back → lunge toward pointer (CSS vars `--lx/--ly`) with mouth open → overshoot down onto the pointer and snap shut → tug left/right → release and settle. Open-mouth painting is swapped in from 12%–36% of the animation. 1.5s cooldown per lion. Color turns on and stays on after the first bite.
+- **Touch** (only on `(hover: none), (pointer: coarse)`; mouse and trackpad unchanged): no watching or hover bite. Instead:
+  - *Greeting bite:* the first time the row is at least 60% in view, the three lions each play one straight-ahead bite in turn (yellow, red, black, ~250ms apart) and their color turns on and stays. Once per page load. If the row is already in view on load, it waits until the page is idle (and, once it exists, until Intro A finishes). It uses the same 1.5s cooldown, so a tap mid-greeting doesn't double-bite.
+  - *Scroll gaze:* while the row is on screen, each head tilts slightly with scroll position (`rotateX`, up to 5°, same eased `.55s` transition as watching); nothing runs while the row is off-screen.
+  - *Caption:* "Three lions, one team · tap a lion" replaces the cursor wording.
+  - *Reduced motion:* no greeting movement and no scroll gaze; the greeting just fades the three colors on.
 - **Later upgrade:** when Veo video clips exist (idle loop + bite per lion), replace the image swap with `<video>` (muted, playsinline), keeping the head-turn transform on the wrapper. Blend the clip's off-white background into paper.
 
 ### Lion menu (replaces the chatbot)
