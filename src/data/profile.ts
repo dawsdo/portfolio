@@ -32,6 +32,34 @@ export const LIONS_CAPTION = {
 export const LIONS_GROUP_LABEL =
   "Our team's three lion-dance heads, painted: yellow, red and black";
 
+/** Lion menu and its message form (CONTENT.md "Lion menu"). */
+export const LION_MENU = {
+  button: "Open menu",
+  dialog: "Menu",
+  search: "Jump to",
+  projects: "Projects",
+  actions: "Actions",
+  copyEmail: "Copy email",
+  resume: "Open résumé",
+  message: "Leave a message",
+  noMatches: "No matches",
+  tip: "⌘K / Ctrl+K opens this from anywhere",
+  back: "Back",
+  send: "Send",
+  fields: {
+    name: { label: "Name", error: "Add your name." },
+    email: { label: "Email", error: "Add an email I can reply to." },
+    message: { label: "Message", error: "Add a message." },
+  },
+  status: {
+    copied: `Copied ${EMAIL}`,
+    copyFailed: `Couldn't copy. The email is ${EMAIL}`,
+    sending: "Sending…",
+    sent: "Sent. Thank you!",
+    failed: `Couldn't send that. Your message is still here: try again, or email ${EMAIL}.`,
+  },
+} as const;
+
 /** CONTENT.md: "© {current year}". Computed at build/render time, never hardcoded. */
 export const footerLine = () =>
   `Built by hand with Next.js · © ${new Date().getFullYear()} Dawson Do`;

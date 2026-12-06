@@ -71,7 +71,7 @@ States:
 - **Later upgrade:** when Veo video clips exist (idle loop + bite per lion), replace the image swap with `<video>` (muted, playsinline), keeping the head-turn transform on the wrapper. Blend the clip's off-white background into paper.
 
 ### Lion menu (replaces the chatbot)
-Floating 84px round button bottom-right (`--card`, 1px rule, soft shadow) holding the red lion painting (62px tall). Hover/focus scales 1.15. Opens a 340px panel above it: "Jump to" search input; Projects group (each case study); Actions group (Copy email, Open résumé ↗, Leave a message → existing Formspree). Footer tip "⌘K opens this from anywhere". ⌘K / Ctrl+K opens the same panel. Esc closes. Focus is trapped while open and returns to the button on close.
+Floating 84px round button bottom-right (`--card`, 1px rule, soft shadow) holding the red lion painting (62px tall). Hover/focus scales 1.15. Opens a 340px panel above it: "Jump to" search input; Projects group (each case study); Actions group (Copy email, Open résumé ↗, Leave a message → existing Formspree). Footer tip "⌘K / Ctrl+K opens this from anywhere". ⌘K / Ctrl+K opens the same panel. Esc closes. Focus is trapped while open and returns to the button on close.
 
 ### Project cards
 - **Featured (Seizure Diary):** full-width card, `--card`, 1px rule, 6px radius, 28px padding.

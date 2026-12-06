@@ -1,0 +1,336 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type SubmitEvent,
+} from "react";
+import { flushSync } from "react-dom";
+import { EMAIL, LION_MENU as T, RESUME_HREF } from "@/data/profile";
+import { PROJECTS } from "@/data/projects";
+import { FORMSPREE_URL } from "@/lib/formspree";
+import { NewTabHint } from "@/components/ui";
+
+// DESIGN.md "Lion menu": floating red-lion button + ⌘K / Ctrl+K open a native modal
+// <dialog>. showModal() gives the focus trap (page made inert), Escape and top-layer
+// stacking for free; this file only adds the shortcut, backdrop click, focus return
+// and the message form. Without JS the button is hidden (globals.css, scripting: none)
+// and the footer's mailto link is the way to get in touch.
+
+type FieldName = "name" | "email" | "message";
+const FIELDS: { name: FieldName; type?: string; autoComplete?: string }[] = [
+  { name: "name", type: "text", autoComplete: "name" },
+  { name: "email", type: "email", autoComplete: "email" },
+  { name: "message" },
+];
+
+const ITEM =
+  "flex min-h-11 w-full items-center rounded-[6px] px-3 text-left text-[1.0625rem] text-ink hover:bg-card-2";
+const GROUP = "px-3 pb-1 pt-2 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted";
+const INPUT =
+  "mt-1 min-h-11 w-full rounded-[6px] border border-rule bg-paper px-3 py-2 text-base text-ink aria-[invalid=true]:border-ink";
+
+/** Case- and accent-insensitive, so "resume" finds "résumé". */
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+const isTextField = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (t.isContentEditable || t.matches("input, textarea, select"));
+
+export default function LionMenu() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const messageItemRef = useRef<HTMLButtonElement>(null);
+  const downOnBackdrop = useRef(false);
+  const uid = useId();
+
+  const [view, setView] = useState<"list" | "message">("list");
+  const [query, setQuery] = useState("");
+  const [errors, setErrors] = useState<FieldName[]>([]);
+  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState("");
+
+  // Both views stay mounted (toggled with `hidden`) so a half-typed message survives
+  // switching back to the list or closing the menu. flushSync commits the view change
+  // before we move focus into it.
+  const open = () => {
+    flushSync(() => {
+      setView("list");
+      setQuery("");
+      setStatus("");
+    });
+    dialogRef.current?.showModal();
+    searchRef.current?.focus();
+  };
+  const close = () => dialogRef.current?.close();
+  const showForm = () => {
+    flushSync(() => {
+      setView("message");
+      setStatus("");
+    });
+    (formRef.current?.elements.namedItem("name") as HTMLInputElement | null)?.focus();
+  };
+  const showList = () => {
+    flushSync(() => setView("list"));
+    messageItemRef.current?.focus();
+  };
+
+  // ⌘K (Mac) / Ctrl+K toggles the menu, except while typing in a text field outside it.
+  // useEffectEvent reads fresh props/state without re-subscribing the listener.
+  const onShortcut = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+    const dialog = dialogRef.current;
+    if (!dialog || (isTextField(e.target) && !dialog.contains(e.target as Node))) return;
+    e.preventDefault();
+    if (dialog.open) close();
+    else open();
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
+
+  // Up/Down move focus through the search box and the visible items, wrapping at the
+  // ends; Enter then follows the focused link or button natively. Tab still works,
+  // since every item stays in the tab order. Typing while an item is focused sends
+  // the character to the search box (Space is left alone: it presses the button).
+  const onListKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const search = searchRef.current;
+    if (
+      search &&
+      e.target !== search &&
+      e.key.length === 1 &&
+      e.key !== " " &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey
+    ) {
+      e.preventDefault();
+      flushSync(() => setQuery((q) => q + e.key));
+      search.focus();
+      search.setSelectionRange(search.value.length, search.value.length);
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const stops = [...e.currentTarget.querySelectorAll<HTMLElement>("input, a, button")];
+    const i = stops.indexOf(document.activeElement as HTMLElement);
+    stops[(i + (e.key === "ArrowDown" ? 1 : -1) + stops.length) % stops.length]?.focus();
+  };
+
+  const show = (label: string) => fold(label).includes(fold(query.trim()));
+  const projects = PROJECTS.filter((p) => show(p.title));
+  const actions = { copy: show(T.copyEmail), resume: show(T.resume), message: show(T.message) };
+  const anyAction = actions.copy || actions.resume || actions.message;
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setStatus(T.status.copied);
+    } catch {
+      setStatus(T.status.copyFailed);
+    }
+  };
+
+  const send = async (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (sending) return;
+    const form = e.currentTarget;
+    const field = (n: FieldName) => form.elements.namedItem(n) as HTMLInputElement | HTMLTextAreaElement;
+    const bad = FIELDS.map((f) => f.name).filter((n) => !field(n).value.trim() || !field(n).validity.valid);
+    setErrors(bad);
+    if (bad.length) {
+      field(bad[0]).focus();
+      return;
+    }
+    setSending(true);
+    setStatus(T.status.sending);
+    try {
+      const res = await fetch(FORMSPREE_URL, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      setStatus(T.status.sent);
+    } catch {
+      // Fields are uncontrolled and untouched here, so what they typed stays put.
+      setStatus(T.status.failed);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={open}
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Meta+K Control+K"
+        aria-label={T.button}
+        className="lion-menu-btn fixed bottom-4 right-4 z-40 flex size-[84px] items-center justify-center rounded-full border border-rule bg-card shadow-float sm:bottom-6 sm:right-6"
+      >
+        <Image src="/lions/red.webp" alt="" width={48} height={62} className="h-[62px] w-auto" />
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        aria-label={T.dialog}
+        onClose={() => buttonRef.current?.focus()}
+        // Close only when both press and release land on the backdrop, so a text
+        // selection dragged out of the panel doesn't close it.
+        onPointerDown={(e) => (downOnBackdrop.current = e.target === e.currentTarget)}
+        onClick={(e) => {
+          if (downOnBackdrop.current && e.target === e.currentTarget) close();
+        }}
+        className="lion-menu fixed inset-auto bottom-[112px] right-4 m-0 max-h-[calc(100dvh-128px)] w-[min(340px,calc(100vw-32px))] overflow-y-auto rounded-[6px] border border-rule bg-card p-0 text-ink shadow-float backdrop:bg-ink/15 sm:bottom-[120px] sm:right-6"
+      >
+        <div hidden={view !== "list"} onKeyDown={onListKeyDown}>
+          <label htmlFor={`${uid}-q`} className="sr-only">
+            {T.search}
+          </label>
+          <input
+            ref={searchRef}
+            id={`${uid}-q`}
+            type="search"
+            placeholder={T.search}
+            autoComplete="off"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            // Enter in the search box follows the first match.
+            onKeyDown={(e) => {
+              if (e.key === "Enter") listRef.current?.querySelector<HTMLElement>("a, button")?.click();
+            }}
+            className="w-full border-b border-rule bg-transparent px-5 py-4 text-[1.0625rem] text-ink placeholder:text-muted"
+          />
+          <div ref={listRef} className="p-2">
+            {projects.length > 0 && (
+              <>
+                <p id={`${uid}-p`} className={GROUP}>{T.projects}</p>
+                <ul aria-labelledby={`${uid}-p`}>
+                  {projects.map((p) => (
+                    <li key={p.slug}>
+                      <Link href={`/projects/${p.slug}`} onClick={close} className={ITEM}>
+                        {p.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {anyAction && (
+              <>
+                <p id={`${uid}-a`} className={GROUP}>{T.actions}</p>
+                <ul aria-labelledby={`${uid}-a`}>
+                  {actions.copy && (
+                    <li>
+                      <button type="button" onClick={copyEmail} className={ITEM}>
+                        {T.copyEmail}
+                      </button>
+                    </li>
+                  )}
+                  {actions.resume && (
+                    <li>
+                      <a href={RESUME_HREF} target="_blank" rel="noopener noreferrer" onClick={close} className={ITEM}>
+                        {T.resume}&nbsp;<span aria-hidden="true">↗</span>
+                        <NewTabHint />
+                      </a>
+                    </li>
+                  )}
+                  {actions.message && (
+                    <li>
+                      <button ref={messageItemRef} type="button" onClick={showForm} className={ITEM}>
+                        {T.message}
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </>
+            )}
+            {!projects.length && !anyAction && <p className="px-3 py-2 font-mono text-xs text-muted">{T.noMatches}</p>}
+          </div>
+        </div>
+
+        <form
+          ref={formRef}
+          hidden={view !== "message"}
+          noValidate
+          onSubmit={send}
+          onInput={(e) => {
+            const name = (e.target as HTMLInputElement).name;
+            setErrors((errs) => errs.filter((n) => n !== name));
+          }}
+          className="flex flex-col gap-3 p-5"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-medium">{T.message}</h2>
+            <button
+              type="button"
+              onClick={showList}
+              className="inline-flex min-h-11 items-center font-mono text-[0.8125rem] text-ink-2 hover:text-ink"
+            >
+              <span aria-hidden="true">←&nbsp;</span>{T.back}
+            </button>
+          </div>
+          {FIELDS.map((f) => {
+            const id = `${uid}-${f.name}`;
+            const invalid = errors.includes(f.name);
+            const shared = {
+              id,
+              name: f.name,
+              required: true,
+              autoComplete: f.autoComplete,
+              "aria-invalid": invalid || undefined,
+              "aria-describedby": invalid ? `${id}-err` : undefined,
+              className: INPUT,
+            };
+            return (
+              <div key={f.name}>
+                <label htmlFor={id} className="font-mono text-xs text-ink-2">
+                  {T.fields[f.name].label}
+                </label>
+                {f.type ? <input type={f.type} {...shared} /> : <textarea rows={4} {...shared} />}
+                {invalid && (
+                  <p id={`${id}-err`} className="mt-1 font-mono text-xs text-ink">
+                    {T.fields[f.name].error}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          {/* Honeypot (Formspree drops submissions that fill _gotcha). display:none keeps
+              it away from people, the tab order and screen readers; bots still see it. */}
+          <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+          {/* aria-disabled, not disabled: a disabled button drops keyboard focus to
+              <body> mid-send. send() ignores clicks while `sending`. */}
+          <button
+            type="submit"
+            aria-disabled={sending}
+            className="inline-flex min-h-11 items-center justify-center self-start rounded-[6px] bg-ink px-5 font-mono text-[0.8125rem] text-card aria-disabled:opacity-60"
+          >
+            {T.send}
+          </button>
+        </form>
+
+        {/* Starts empty; copy and send results are announced here. */}
+        <p role="status" className="px-5 pb-3 font-mono text-xs text-ink-2 empty:pb-0">
+          {status}
+        </p>
+        <p className="border-t border-rule px-5 py-3 font-mono text-[0.6875rem] text-muted">
+          {T.tip}
+        </p>
+      </dialog>
+    </>
+  );
+}

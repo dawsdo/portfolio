@@ -97,9 +97,22 @@ TypeScript, React, Next.js, Prisma, PostgreSQL, Python, Flask, Docker, AWS, Tail
 
 ## Lion menu
 
+- Button label (screen readers): Open menu
+- Menu label (screen readers): Menu
+- Search: Jump to
 - Projects: Seizure Diary, Collision CV Web, Maieutics, Cloud File Distribution (each → its case study)
 - Actions: Copy email, Open résumé (PDF ↗), Leave a message (existing Formspree form)
-- Tip: ⌘K opens this from anywhere
+- Empty search: No matches
+- Tip: ⌘K / Ctrl+K opens this from anywhere
+- Copy email status: Copied [email] · if copying fails: Couldn't copy. The email is [email]
+
+### Leave a message (form inside the menu)
+- Heading: Leave a message · back button: Back · send button: Send
+- Fields and their errors:
+  - Name: Add your name.
+  - Email: Add an email I can reply to.
+  - Message: Add a message.
+- Status: Sending… · Sent. Thank you! · Couldn't send that. Your message is still here: try again, or email [email].
 
 ## Journal
 

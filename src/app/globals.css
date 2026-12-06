@@ -238,6 +238,96 @@ body {
   }
 }
 
+/* ── Lion menu (LionMenu.tsx) ─────────────────────────────────────────── */
+
+/* Without JS the menu can't open, so the button isn't shown (footer mailto instead). */
+@media (scripting: none) {
+  .lion-menu-btn {
+    display: none;
+  }
+}
+.lion-menu-btn {
+  transition: transform var(--motion-lift) var(--motion-ease);
+}
+.lion-menu-btn:focus-visible {
+  transform: scale(1.15);
+}
+/* Color is earned only where hover exists; touch screens show the lion in color. */
+@media (hover: hover) {
+  .lion-menu-btn img {
+    filter: grayscale(1);
+    transition: filter var(--motion-callout) var(--motion-ease);
+  }
+  .lion-menu-btn:hover img,
+  .lion-menu-btn:focus-visible img {
+    filter: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .lion-menu-btn:hover {
+    transform: scale(1.15);
+  }
+}
+
+/* The panel scrolls, so the full-width search box's 4px-offset ring would be clipped
+   to a bar; draw it inside instead. (Unlayered, like the global :focus-visible rule.) */
+.lion-menu input[type="search"]:focus-visible {
+  outline-offset: -6px;
+}
+
+/* The page behind the open menu doesn't scroll; the gutter stays so nothing shifts. */
+html:has(.lion-menu[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* popupIn / popupOut: grows from the button's corner. display + overlay transition
+   discretely so the dialog stays visible (and in the top layer) while it fades out. */
+.lion-menu,
+.lion-menu::backdrop {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: var(--motion-popup-out);
+  transition-timing-function: var(--motion-ease);
+  transition-behavior: allow-discrete;
+}
+.lion-menu {
+  transform: scale(0.97);
+  transform-origin: bottom right;
+}
+.lion-menu[open],
+.lion-menu[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--motion-popup-in);
+}
+.lion-menu[open] {
+  transform: none;
+}
+@starting-style {
+  .lion-menu[open],
+  .lion-menu[open]::backdrop {
+    opacity: 0;
+  }
+  .lion-menu[open] {
+    transform: scale(0.97);
+  }
+}
+
+/* Reduced motion: the same fade, no scale (also no button grow). */
+@media (prefers-reduced-motion: reduce) {
+  .lion-menu,
+  .lion-menu[open],
+  .lion-menu-btn:focus-visible,
+  .lion-menu-btn:hover {
+    transform: none;
+  }
+  @starting-style {
+    .lion-menu[open] {
+      transform: none;
+    }
+  }
+}
+
 /* ── CaseStudyNav ─────────────────────────────────────────────────────── */
 
 .cs-nav-arrow {
