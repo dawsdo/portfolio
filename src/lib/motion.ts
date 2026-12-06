@@ -36,6 +36,8 @@ export const motionCssVars = {
   "--motion-callout": `${DURATION.calloutLift}s`,
   "--motion-popup-in": `${DURATION.popupIn}s`,
   "--motion-popup-out": `${DURATION.popupOut}s`,
+  "--motion-watch": `${DURATION.lionWatch}s`,
+  "--motion-bite": `${DURATION.lionBite}s`,
 } as CSSProperties;
 
 /** Per-lion cooldown between bites, in seconds. */

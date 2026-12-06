@@ -58,8 +58,80 @@ body {
   filter: grayscale(1) contrast(1.05);
   transition: filter var(--motion-callout) var(--motion-ease);
 }
-.lion:focus-visible .lion-img {
+.lion:focus-visible .lion-img,
+.lion[data-awake="true"] .lion-img {
   filter: none;
+}
+
+/* Three lions (DESIGN.md "Three lions"). Each layer owns one transform, so they
+   compose instead of fighting: watching (Lions.tsx writes it, eased by this
+   transition) > bite (keyframes) > breathe (keyframes) > paintings. */
+.lion-watch {
+  transition: transform var(--motion-watch) var(--motion-ease);
+}
+.lion-breathe {
+  transform-origin: 50% 100%;
+  animation: lion-breathe var(--breathe, 4.2s) ease-in-out infinite alternate;
+}
+@keyframes lion-breathe {
+  to {
+    transform: scale(1.015);
+  }
+}
+/* One bite: pull back, lunge toward the pointer (--lx/--ly, 0 = straight ahead) with
+   the mouth open, overshoot down onto it and snap shut, tug left/right, release. */
+.lion-bite {
+  --lx: 0px;
+  --ly: 0px;
+}
+.lion-bite[data-biting] {
+  animation: lion-bite var(--motion-bite) var(--motion-ease);
+}
+@keyframes lion-bite {
+  12% {
+    transform: translate(calc(var(--lx) * -0.25), calc(var(--ly) * -0.25 - 4%)) scale(0.96);
+  }
+  30% {
+    transform: translate(var(--lx), var(--ly)) scale(1.08);
+  }
+  40% {
+    transform: translate(var(--lx), calc(var(--ly) + 4%)) scale(1.04);
+  }
+  52% {
+    transform: translate(calc(var(--lx) - 3%), calc(var(--ly) + 4%)) rotate(-3deg) scale(1.04);
+  }
+  64% {
+    transform: translate(calc(var(--lx) + 3%), calc(var(--ly) + 4%)) rotate(3deg) scale(1.04);
+  }
+  80% {
+    transform: translate(calc(var(--lx) * 0.2), calc(var(--ly) * 0.2)) scale(1);
+  }
+}
+/* Open-mouth painting shown from 12% to 36% of the bite (step-end holds each value). */
+.lion-open {
+  opacity: 0;
+}
+.lion-bite[data-biting] .lion-open {
+  animation: lion-mouth-open var(--motion-bite) step-end;
+}
+.lion-bite[data-biting] .lion-shut {
+  animation: lion-mouth-shut var(--motion-bite) step-end;
+}
+@keyframes lion-mouth-open {
+  12% {
+    opacity: 1;
+  }
+  36% {
+    opacity: 0;
+  }
+}
+@keyframes lion-mouth-shut {
+  12% {
+    opacity: 0;
+  }
+  36% {
+    opacity: 1;
+  }
 }
 .book-photo,
 .earned-color {
@@ -120,8 +192,8 @@ body {
 /* Reduced motion is gentler, not frozen: movement goes, opacity fades stay.
    (The photo book's crossfade is handled in PhotoBook.tsx.) */
 @media (prefers-reduced-motion: reduce) {
+  /* .lion-img keeps its filter transition: waking a lion just fades its color on. */
   .letter-lift,
-  .lion-img,
   .book-photo,
   .earned-color,
   .callout {
@@ -133,6 +205,13 @@ body {
   }
   .swap-in {
     animation-name: fade-in;
+  }
+  /* No breathe, no bite (Lions.tsx also skips watching). */
+  .lion-breathe,
+  .lion-bite[data-biting],
+  .lion-bite[data-biting] .lion-open,
+  .lion-bite[data-biting] .lion-shut {
+    animation: none;
   }
 }
 

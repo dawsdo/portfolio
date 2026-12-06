@@ -1,13 +1,5 @@
-import Image from "next/image";
-import { LIONS_CAPTION, LIONS_GROUP_LABEL, NAME, STATUS, TAGLINE } from "@/data/profile";
-
-// Yellow, red, black: widths 33% / 40% / 33%, red in front overlapping by 3% each side.
-// Interactions (watching, bite) come later; for now color appears on hover/focus (CSS).
-const LIONS = [
-  { color: "yellow", src: "/lions/yellow.webp", width: 874, height: 1100, className: "w-[33%]" },
-  { color: "red", src: "/lions/red.webp", width: 849, height: 1100, className: "relative z-10 mx-[-3%] w-[40%]" },
-  { color: "black", src: "/lions/black.webp", width: 895, height: 1100, className: "w-[33%]" },
-] as const;
+import { LIONS_CAPTION, NAME, STATUS, TAGLINE } from "@/data/profile";
+import Lions from "@/components/Lions";
 
 export default function Hero() {
   return (
@@ -40,30 +32,7 @@ export default function Hero() {
         ))}
       </ul>
 
-      <div
-        role="group"
-        aria-label={LIONS_GROUP_LABEL}
-        className="mx-auto mt-16 flex max-w-[720px] items-end justify-center"
-      >
-        {LIONS.map((lion) => (
-          <button
-            key={lion.color}
-            type="button"
-            aria-label={`Wake the ${lion.color} lion`}
-            className={`lion block cursor-pointer rounded-[6px] ${lion.className}`}
-          >
-            <Image
-              src={lion.src}
-              width={lion.width}
-              height={lion.height}
-              alt=""
-              sizes={lion.color === "red" ? "(max-width: 784px) 40vw, 288px" : "(max-width: 784px) 33vw, 238px"}
-              loading={lion.color === "red" ? "eager" : "lazy"}
-              className="lion-img h-auto w-full"
-            />
-          </button>
-        ))}
-      </div>
+      <Lions />
       <p className="mt-4 text-center font-mono text-[0.6875rem] text-muted">{LIONS_CAPTION}</p>
     </section>
   );
