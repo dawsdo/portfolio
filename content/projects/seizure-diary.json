@@ -3,13 +3,13 @@
   "title": "Seizure Diary",
   "dates": "Jan 2026 – Present",
   "context": "Personal project",
-  "tags": ["Next.js", "React", "PostgreSQL", "Prisma", "Better Auth (Google OAuth)"],
+  "tags": ["Next.js", "React", "PostgreSQL", "Prisma", "Better Auth (Google OAuth)", "Sentry"],
   "metrics": "Per-user data isolation · Type-safe schemas · Better Auth (Google OAuth)",
   "metricsSegments": [
     [{ "text": "Per-user data isolation" }],
     [{ "text": "Type-safe schemas" }],
     [{ "text": "Better Auth (Google OAuth)" }]
   ],
-  "description": "A health platform for patients to log structured seizure events.",
+  "description": "A privacy-first app for logging seizures, tracking medications and getting ready for doctor visits. Built for real users, so the work is mostly security, accessibility and data integrity.",
   "status": "published"
 }

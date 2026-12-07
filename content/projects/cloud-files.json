@@ -10,6 +10,6 @@
     [{ "text": "Expiring pre-signed links" }],
     [{ "text": "Per-download audit log" }]
   ],
-  "description": "A hybrid EC2 + Lambda file-sharing system with tokenized S3 links and automated SES email delivery.",
+  "description": "Hybrid AWS app: Flask on EC2 for steady traffic, Lambda for file events, and time-limited S3 links delivered by SES.",
   "status": "published"
 }
