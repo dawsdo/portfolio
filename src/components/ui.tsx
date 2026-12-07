@@ -7,6 +7,9 @@ export const SECTION = "mx-auto max-w-[880px] px-8 pb-[88px]";
 export const TEXT_LINK =
   "inline-flex min-h-11 items-center font-mono text-[0.8125rem] text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-ink";
 
+/** Toolkit-style pill (DESIGN.md "Toolkit"): mono 12px, 1px rule, fully rounded. */
+export const CHIP = "rounded-full border border-rule px-3 py-1.5 font-mono text-xs text-ink-2";
+
 /** Screen-reader-only cue for links with target="_blank" (the visible cue is "↗"). */
 export function NewTabHint() {
   return <span className="sr-only"> (opens in new tab)</span>;

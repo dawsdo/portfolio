@@ -1,60 +1,39 @@
-import fs from "fs";
-import path from "path";
-import { CaseStudyNavLink } from "./CaseStudyNavLink";
-import { PROJECT_SLUGS, type ProjectSlug } from "@/data/projects";
+import Link from "next/link";
+import { PROJECTS } from "@/data/projects";
+import { TEXT_LINK } from "@/components/ui";
 
-type Meta = {
-  slug: string;
-  title: string;
-  description: string;
-  tags: string[];
-  status: "published" | "stub";
-};
+const LABEL = "block font-mono text-xs text-muted";
+const TITLE =
+  "mt-1 block text-xl text-ink underline decoration-rule-2 underline-offset-4 group-hover:decoration-ink";
 
-function getNavMeta(slug: string): Meta | null {
-  try {
-    const filePath = path.join(
-      process.cwd(),
-      "content",
-      "projects",
-      `${slug}.json`
-    );
-    const raw = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-    return {
-      slug: raw.slug,
-      title: raw.title,
-      description: raw.description ?? "",
-      tags: Array.isArray(raw.tags) ? raw.tags : [],
-      status: raw.status,
-    };
-  } catch {
-    return null;
-  }
-}
-
+/** Previous / Back to all work / Next, in src/data/projects.ts order (wraps at the ends). */
 export function CaseStudyNav({ currentSlug }: { currentSlug: string }) {
-  const n = PROJECT_SLUGS.length;
-  const idx = PROJECT_SLUGS.indexOf(currentSlug as ProjectSlug);
-  if (idx === -1) return null;
-
-  const prevSlug = PROJECT_SLUGS[(idx - 1 + n) % n];
-  const nextSlug = PROJECT_SLUGS[(idx + 1) % n];
-
-  const prev = getNavMeta(prevSlug);
-  const next = getNavMeta(nextSlug);
-
-  if (!prev || !next) return null;
+  const i = PROJECTS.findIndex((p) => p.slug === currentSlug);
+  if (i === -1) return null;
+  const n = PROJECTS.length;
+  const prev = PROJECTS[(i - 1 + n) % n];
+  const next = PROJECTS[(i + 1) % n];
 
   return (
     <nav
-      aria-label="Case study navigation"
-      className="mx-auto max-w-[720px] px-6 sm:px-10 lg:px-16"
+      aria-label="More case studies"
+      className="mt-16 grid gap-6 border-t border-rule pt-8 sm:grid-cols-[1fr_auto_1fr] sm:items-start"
     >
-      <hr className="border-0 border-t border-rule" />
-      <div className="flex items-start justify-between gap-6 pb-24 pt-8">
-        <CaseStudyNavLink direction="prev" {...prev} />
-        <CaseStudyNavLink direction="next" {...next} />
-      </div>
+      <Link href={`/projects/${prev.slug}`} className="group">
+        <span className={LABEL}>
+          <span aria-hidden="true">←&nbsp;</span>Previous
+        </span>
+        <span className={TITLE}>{prev.title}</span>
+      </Link>
+      <Link href="/#work" className={`${TEXT_LINK} sm:mt-1`}>
+        Back to all work
+      </Link>
+      <Link href={`/projects/${next.slug}`} className="group sm:text-right">
+        <span className={LABEL}>
+          Next<span aria-hidden="true">&nbsp;→</span>
+        </span>
+        <span className={TITLE}>{next.title}</span>
+      </Link>
     </nav>
   );
 }

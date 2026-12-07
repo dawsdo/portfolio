@@ -335,44 +335,60 @@ html:has(.lion-menu[open]) {
   }
 }
 
-/* ── CaseStudyNav ─────────────────────────────────────────────────────── */
-
-.cs-nav-arrow {
-  display: inline-block;
-  transition: transform var(--motion-lift) var(--motion-ease);
+/* ── Case study article (MDX, src/app/projects/[slug]/page.tsx) ─────────
+   Only what the case-study MDX uses, plus links (none yet; without this rule
+   Tailwind's preflight would make a future link look like plain text).
+   Sizes from DESIGN.md "Type": body 18px / 1.6, H2 34px 500. */
+.case-study {
+  color: var(--color-ink-2);
+  line-height: 1.6;
 }
-
-.cs-nav-link-title {
-  transition: color var(--motion-lift) var(--motion-ease);
+.case-study > * + * {
+  margin-top: 1.25rem;
 }
-
-/* Hover effects only on pointer devices that support true hover */
-@media (hover: hover) {
-  .cs-nav-prev:hover .cs-nav-link-title,
-  .cs-nav-next:hover .cs-nav-link-title {
-    color: var(--color-ink);
-  }
-  .cs-nav-prev:hover .cs-nav-arrow {
-    transform: translateX(-2px);
-  }
-  .cs-nav-next:hover .cs-nav-arrow {
-    transform: translateX(2px);
-  }
-}
-
-/* Focus state applies regardless of pointer type */
-.cs-nav-prev:focus-visible .cs-nav-link-title,
-.cs-nav-next:focus-visible .cs-nav-link-title {
+.case-study > h2 {
+  margin-top: 3rem;
+  font-size: 2.125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
 }
-
-/* Collapse arrow slide for users who prefer reduced motion; color shift stays */
-@media (prefers-reduced-motion: reduce) {
-  .cs-nav-arrow {
-    transition: none;
-  }
-  .cs-nav-prev:hover .cs-nav-arrow,
-  .cs-nav-next:hover .cs-nav-arrow {
-    transform: none;
-  }
+.case-study > h2 + * {
+  margin-top: 1rem;
+}
+.case-study > :first-child {
+  margin-top: 0;
+}
+.case-study ul {
+  list-style: disc;
+  padding-left: 1.25em;
+}
+.case-study li + li {
+  margin-top: 0.5rem;
+}
+.case-study li::marker {
+  color: var(--color-muted);
+}
+.case-study strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.case-study code {
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  background: var(--color-card);
+  padding: 0.1em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--color-ink);
+}
+.case-study a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-2);
+  text-underline-offset: 4px;
+}
+.case-study a:hover {
+  text-decoration-color: var(--color-ink);
 }

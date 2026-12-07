@@ -1,11 +1,14 @@
 import fs from "fs";
 import path from "path";
+import { Children, type ReactNode } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { CaseStudyNav } from "@/components/CaseStudyNav";
+import Footer from "@/components/Footer";
 import { PROJECT_SLUGS } from "@/data/projects";
-import { NewTabHint } from "@/components/ui";
+import { CHIP, NewTabHint, TEXT_LINK } from "@/components/ui";
 
 type ProjectMeta = {
   slug: string;
@@ -37,12 +40,7 @@ function isValidMeta(value: unknown): value is ProjectMeta {
 
 function getMeta(slug: string): ProjectMeta | null {
   try {
-    const filePath = path.join(
-      process.cwd(),
-      "content",
-      "projects",
-      `${slug}.json`
-    );
+    const filePath = path.join(process.cwd(), "content", "projects", `${slug}.json`);
     const parsed: unknown = JSON.parse(fs.readFileSync(filePath, "utf-8"));
     return isValidMeta(parsed) ? parsed : null;
   } catch {
@@ -52,72 +50,33 @@ function getMeta(slug: string): ProjectMeta | null {
 
 function getMDXSource(slug: string): string | null {
   try {
-    const filePath = path.join(
-      process.cwd(),
-      "content",
-      "projects",
-      `${slug}.mdx`
-    );
-    return fs.readFileSync(filePath, "utf-8");
+    return fs.readFileSync(path.join(process.cwd(), "content", "projects", `${slug}.mdx`), "utf-8");
   } catch {
     return null;
   }
 }
 
+// Typography for the MDX lives in globals.css (.case-study). The only component
+// overrides mark Dawson's "[placeholder: …]" notes in the placeholder style the home
+// page uses for missing facts (mono 13px, muted), so they read as notes, not prose.
+const PLACEHOLDER = /(\[placeholder[^\]]*\])/;
+const markPlaceholders = (children: ReactNode) =>
+  Children.map(children, (child) =>
+    typeof child === "string"
+      ? child.split(PLACEHOLDER).map((part, i) =>
+          i % 2 ? (
+            <span key={i} className="font-mono text-[0.8125rem] text-muted">
+              {part}
+            </span>
+          ) : (
+            part
+          ),
+        )
+      : child,
+  );
 const mdxComponents = {
-  h2: ({ children }: { children: React.ReactNode }) => (
-    <h2 className="mt-10 mb-4 text-[22px] font-medium leading-[1.25] tracking-[-0.4px] text-ink">
-      {children}
-    </h2>
-  ),
-  h3: ({ children }: { children: React.ReactNode }) => (
-    <h3 className="mt-8 mb-3 text-lg font-medium leading-[1.4] tracking-[-0.01em] text-ink">
-      {children}
-    </h3>
-  ),
-  p: ({ children }: { children: React.ReactNode }) => (
-    <p className="mb-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-2">
-      {children}
-    </p>
-  ),
-  a: ({
-    href,
-    children,
-  }: {
-    href?: string;
-    children: React.ReactNode;
-  }) => (
-    <a
-      href={href}
-      className="text-ink underline decoration-rule-2 underline-offset-2 transition-colors duration-(--motion-lift) ease-(--motion-ease) hover:decoration-ink"
-    >
-      {children}
-    </a>
-  ),
-  ul: ({ children }: { children: React.ReactNode }) => (
-    <ul className="mb-6 list-disc space-y-2 pl-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-2">
-      {children}
-    </ul>
-  ),
-  ol: ({ children }: { children: React.ReactNode }) => (
-    <ol className="mb-6 list-decimal space-y-2 pl-6 text-lg leading-[1.5] tracking-[-0.01em] text-ink-2">
-      {children}
-    </ol>
-  ),
-  code: ({ children }: { children: React.ReactNode }) => (
-    <code className="rounded border border-rule bg-card px-1.5 py-0.5 font-mono text-[13px] text-ink-2">
-      {children}
-    </code>
-  ),
-  blockquote: ({ children }: { children: React.ReactNode }) => (
-    <blockquote className="mb-6 border-l-2 border-rule-2 pl-4 italic text-muted">
-      {children}
-    </blockquote>
-  ),
-  hr: () => <hr className="my-8 border-0 border-t border-rule" />,
-  strong: ({ children }: { children: React.ReactNode }) => (
-    <strong className="font-semibold text-ink">{children}</strong>
-  ),
+  p: ({ children }: { children?: ReactNode }) => <p>{markPlaceholders(children)}</p>,
+  li: ({ children }: { children?: ReactNode }) => <li>{markPlaceholders(children)}</li>,
 };
 
 type Props = {
@@ -128,7 +87,7 @@ export function generateStaticParams() {
   return PROJECT_SLUGS.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const meta = getMeta(slug);
   if (!meta) return {};
@@ -149,67 +108,44 @@ export default async function ProjectPage({ params }: Props) {
 
   const source = getMDXSource(slug);
 
+  // One ~65ch column (measured at the 18px body size) holds the header, the article
+  // and the nav, so everything lines up. 32px side padding per DESIGN.md "Layout".
   return (
-    <main id="main">
-      {/* Back link */}
-      <nav className="mx-auto max-w-[960px] px-6 pt-8 sm:px-10 sm:pt-10 lg:px-16">
-        <Link
-          href="/#work"
-          className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted transition-colors duration-(--motion-lift) ease-(--motion-ease) hover:text-ink"
-        >
-          ← Back to all work
+    <>
+      <main id="main" className="mx-auto max-w-[calc(65ch_+_4rem)] px-8 pb-[88px] pt-16 text-lg">
+        <Link href="/#work" className={TEXT_LINK}>
+          <span aria-hidden="true">←&nbsp;</span>Back to all work
         </Link>
-      </nav>
 
-      {/* Project hero */}
-      <header className="mx-auto max-w-[960px] px-6 pb-10 pt-10 sm:px-10 lg:px-16">
-        <h1 className="text-[40px] font-semibold leading-[1.15] tracking-[-1.0px] text-ink">
-          {meta.title}
-        </h1>
-        <p className="mt-3 font-mono text-xs text-muted">
-          {meta.dates} · {meta.context}
-        </p>
-        <ul
-          className="mt-5 flex flex-wrap gap-1.5"
-          aria-label="Technologies used"
-        >
-          {meta.tags.map((tag) => (
-            <li
-              key={tag}
-              className="inline-flex items-center rounded-md border border-rule bg-card px-2.5 py-1 text-xs text-ink-2"
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
-        {meta.repo && (
-          <a
-            href={meta.repo}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-5 inline-flex items-center gap-1.5 rounded-sm text-sm text-muted transition-colors duration-(--motion-lift) ease-(--motion-ease) hover:text-ink"
-          >
-            View repo <span aria-hidden="true">↗</span>
-            <NewTabHint />
-          </a>
-        )}
-      </header>
+        <header className="mt-10 border-b border-rule pb-10">
+          <h1 className="text-[clamp(2.75rem,9vw,4rem)] font-medium leading-[1.05] tracking-[-0.02em] text-ink">
+            {meta.title}
+          </h1>
+          <p className="mt-4 font-mono text-[0.8125rem] text-muted">
+            {meta.dates} · {meta.context}
+          </p>
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies used">
+            {meta.tags.map((tag) => (
+              <li key={tag} className={CHIP}>
+                {tag}
+              </li>
+            ))}
+          </ul>
+          {meta.repo && (
+            <a href={meta.repo} target="_blank" rel="noopener noreferrer" className={`mt-4 ${TEXT_LINK}`}>
+              View repo&nbsp;<span aria-hidden="true">↗</span>
+              <NewTabHint />
+            </a>
+          )}
+        </header>
 
-      {/* Divider */}
-      <div className="mx-auto max-w-[960px] px-6 sm:px-10 lg:px-16">
-        <hr className="border-0 border-t border-rule" />
-      </div>
+        <article className="case-study mt-10">
+          {source ? <MDXRemote source={source} components={mdxComponents} /> : <p>Content not found.</p>}
+        </article>
 
-      {/* Prose */}
-      <article className="mx-auto max-w-[720px] px-6 py-12 sm:px-10 sm:py-16 lg:px-16">
-        {source ? (
-          <MDXRemote source={source} components={mdxComponents} />
-        ) : (
-          <p className="text-lg text-muted">Content not found.</p>
-        )}
-      </article>
-
-      <CaseStudyNav currentSlug={slug} />
-    </main>
+        <CaseStudyNav currentSlug={slug} />
+      </main>
+      <Footer />
+    </>
   );
 }
