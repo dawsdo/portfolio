@@ -20,7 +20,7 @@ export const DURATION = {
   calloutLift: 0.5,
   pageTurn: 0.75,
   decode: 0.65,
-  /** Case-study nav preview card: fade in, then a slightly quicker fade out. */
+  /** Lion menu panel: fade in, then a slightly quicker fade out. */
   popupIn: 0.2,
   popupOut: 0.15,
 } as const;
