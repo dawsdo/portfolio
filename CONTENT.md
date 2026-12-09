@@ -19,10 +19,15 @@ Items marked `[KEEP EXISTING]` already exist in the repo's data files (`src/data
 
 ## Hero lions
 
-- Caption (mouse/trackpad): Three lions, one team · bring your cursor close, or tap one
-- Caption (touch devices): Three lions, one team · tap a lion
+- Caption (mouse/trackpad): Three lions, one team · hover for their names, or beat the drum
+- Caption (touch devices): Three lions, one team · tap the drum
 - Group label (screen readers): Our team's three lion-dance heads, painted: yellow, red and black
-- Assets: `public/lions/red.webp`, `public/lions/red-open.webp`, `public/lions/yellow.webp`, `public/lions/black.webp`
+- Lion names (shown under a lion on hover or focus):
+  - Yellow: Durian
+  - Red: Mangosteen, plus the line "I danced the head"
+  - Black: no name yet. Show no label (not a `[placeholder]`) until one is chosen.
+- Drum button label: Beat the drum
+- Assets: `public/lions/red.webp`, `public/lions/red-open.webp`, `public/lions/yellow.webp`, `public/lions/black.webp`, `public/performance/drum.webp`, `public/performance/drumstick.webp`
 - Yellow and black open-mouth paintings: [pending — use closed images, no mouth swap for those two]
 
 ## 01 · Selected work
@@ -95,16 +100,25 @@ Event names and years: [placeholder]
 
 TypeScript, React, Next.js, Prisma, PostgreSQL, Python, Flask, Docker, AWS, Tailwind, Vitest, GitHub Actions
 
-## Lion menu
+## Menu
 
+- Desktop trigger label (beside the hanging envelope): menu ⌘K on Mac, menu Ctrl K elsewhere (the server renders just "menu"; the shortcut is added after mount)
+- Header button (wherever the envelope doesn't show; replaces the old nav-links dropdown on phones): Menu
 - Button label (screen readers): Open menu
 - Menu label (screen readers): Menu
 - Search: Jump to
+- Pages (first group, every screen size): Work, About, Experience, Journal, Résumé ↗
 - Projects: Seizure Diary, Collision CV Web, Maieutics, Cloud File Distribution (each → its case study)
 - Actions: Copy email, Open résumé (PDF ↗), Leave a message (existing Formspree form)
 - Empty search: No matches
 - Tip: ⌘K / Ctrl+K opens this from anywhere
 - Copy email status: Copied [email] · if copying fails: Couldn't copy. The email is [email]
+- Top line, Tết season only (one traditional wish, picked at random per page load): Chúc mừng năm mới · An khang thịnh vượng · Vạn sự như ý
+- Tết dates (first day of the lunar year, Vietnam time; the season runs 7 days before to 14 days after): 2027-02-06, 2028-01-26, 2029-02-13, 2030-02-02, 2031-01-23, 2032-02-11, 2033-01-31, 2034-02-19, 2035-02-08, 2036-01-28
+  - 2030 is one day earlier than Chinese New Year (Feb 3), because Vietnam calculates the lunar calendar on GMT+7. That's why this is a hand-checked table, not a library calculation.
+  - Add later years before 2036.
+- Top line outside Tết: none until the Journal exists; then one of today's two Journal quotes.
+- Assets: `public/performance/envelope.webp` (the menu envelope), `public/performance/envelope-loc.webp` (second envelope, Tết season only)
 
 ### Leave a message (form inside the menu)
 - Heading: Leave a message · back button: Back · send button: Send
