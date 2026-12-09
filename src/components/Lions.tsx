@@ -1,15 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { BITE_COOLDOWN, BREATHE_RANGE } from "@/lib/motion";
-import { LIONS_GROUP_LABEL } from "@/data/profile";
+import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { BITE_COOLDOWN, BREATHE_RANGE, DRUM_BEAT, DRUM_FINALE, LION_NAME_HOLD } from "@/lib/motion";
+import { DRUM_LABEL, LION_NAMES, LIONS_GROUP_LABEL, lionLabel } from "@/data/profile";
 
 // Yellow, red, black: widths 33% / 40% / 33%, red in front overlapping by 3% each side.
 // Only the red lion has an open-mouth painting; yellow and black bite with the closed one.
 const LIONS = [
   { color: "yellow", src: "/lions/yellow.webp", width: 874, height: 1100, className: "w-[33%]" },
-  { color: "red", src: "/lions/red.webp", open: "/lions/red-open.webp", width: 849, height: 1100, className: "relative z-10 mx-[-3%] w-[40%]" },
+  { color: "red", src: "/lions/red.webp", open: "/lions/red-open.webp", width: 849, height: 1100, className: "z-10 mx-[-3%] w-[40%]" },
   { color: "black", src: "/lions/black.webp", width: 895, height: 1100, className: "w-[33%]" },
 ] as const;
 
@@ -22,21 +22,11 @@ const breathe = (i: number) => {
 };
 
 const HOVER = "(hover: hover) and (pointer: fine)";
-const TOUCH = "(hover: none), (pointer: coarse)"; // same query as the caption CSS
 const REDUCE = "(prefers-reduced-motion: reduce)";
-const GREETING_GAP = 250; // ms between the three greeting bites
+// The drum finale looks at the visible menu trigger. Until the hanging envelope exists
+// that is LionMenu's round button; the envelope task points this at whichever shows.
+const MENU_TRIGGER = ".lion-menu-btn";
 
-/**
- * Hook for Intro A (DESIGN.md "Motion rules"): resolves when the intro has finished.
- * No intro yet, so it resolves at once; the intro will replace this.
- */
-const waitForIntro = (): Promise<void> => Promise.resolve();
-
-/** Resolves when the browser is idle (Safari has no requestIdleCallback). */
-const waitForIdle = () =>
-  new Promise<void>((resolve) =>
-    "requestIdleCallback" in window ? requestIdleCallback(() => resolve()) : setTimeout(resolve, 200),
-  );
 const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
 
 /**
@@ -45,16 +35,25 @@ const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
  * transition eases it (so it retargets smoothly when the pointer moves mid-turn).
  * Bite: a CSS keyframe animation started by a data attribute. Watching and the
  * hover bite need a real hover pointer; tap, click, Enter and Space bite straight ahead.
+ * Drum (DESIGN.md "The drum"): data-playing on the stage starts the CSS beat bars
+ * (sticks, squash, lion bobs on their own .lion-beat layer); the finale reuses the
+ * watching code, aimed at the menu trigger instead of the pointer.
  */
 export default function Lions() {
   const [awake, setAwake] = useState<boolean[]>(() => LIONS.map(() => false));
+  const [played, setPlayed] = useState(false);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const heads = useRef<(HTMLDivElement | null)[]>([]);
   const bites = useRef<(HTMLDivElement | null)[]>([]);
   const lastBite = useRef<number[]>(LIONS.map(() => -Infinity));
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  const finale = useRef<{ x: number; y: number } | null>(null); // wins over the pointer
   const frame = useRef(0);
   const row = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const drumTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const nameTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const uid = useId();
 
   const canWatch = () => matchMedia(HOVER).matches && !matchMedia(REDUCE).matches;
 
@@ -76,7 +75,7 @@ export default function Lions() {
 
   const turnHeads = () => {
     frame.current = 0;
-    const p = pointer.current;
+    const p = finale.current ?? pointer.current;
     heads.current.forEach((head, i) => {
       const box = buttons.current[i]?.getBoundingClientRect();
       if (!head || !box) return;
@@ -108,8 +107,16 @@ export default function Lions() {
   };
   // Tap, click, Enter, Space. Keyboard clicks have detail 0 and no position; taps
   // also lunge straight ahead. A hover-pointer click aims at the pointer.
+  // Without hover (touch) a tap also shows the lion's name for LION_NAME_HOLD, even
+  // under reduced motion (bite() then only fades the color on). Each tap restarts it.
   const onLionClick = (i: number) => (e: MouseEvent) => {
-    bite(i, e.timeStamp, e.detail > 0 && matchMedia(HOVER).matches ? { x: e.clientX, y: e.clientY } : undefined);
+    const hover = matchMedia(HOVER).matches;
+    bite(i, e.timeStamp, e.detail > 0 && hover ? { x: e.clientX, y: e.clientY } : undefined);
+    const el = buttons.current[i];
+    if (hover || !el) return;
+    el.dataset.named = "";
+    clearTimeout(nameTimers.current[i]);
+    nameTimers.current[i] = setTimeout(() => delete el.dataset.named, LION_NAME_HOLD * 1000);
   };
 
   // Pause the idle breathe while the row is off-screen (no work nobody can see). The
@@ -124,103 +131,146 @@ export default function Lions() {
     return () => io.disconnect();
   }, []);
 
-  // Touch greeting: the first time the row is ≥60% in view, the lions bite in turn
-  // (yellow, red, black) and wake. Once per page load. If the row is already in view on
-  // load, wait for idle and for Intro A. Goes through bite(), so the cooldown stops a
-  // tap mid-greeting from double-biting, and reduced motion just fades the colors on.
-  const greetLion = useEffectEvent((i: number, now: number) => bite(i, now));
-  useEffect(() => {
-    const el = row.current;
-    if (!el || !matchMedia(TOUCH).matches) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let cancelled = false;
-    let first = true;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        const onLoad = first;
-        first = false;
-        if (entry.intersectionRatio < 0.6) return;
-        io.disconnect();
-        const ready = onLoad ? Promise.all([waitForIdle(), waitForIntro()]) : Promise.resolve();
-        ready.then(() => {
-          if (cancelled) return;
-          LIONS.forEach((_, i) => timers.push(setTimeout(() => greetLion(i, performance.now()), i * GREETING_GAP)));
-        });
-      },
-      { threshold: 0.6 },
-    );
-    io.observe(el);
-    return () => {
-      cancelled = true;
-      io.disconnect();
-      timers.forEach(clearTimeout);
+  // One performance. Pressing again mid-way restarts it: drop data-playing, force a
+  // style recalc so the CSS animations forget their progress, then set it again.
+  // Reduced motion: color only. The lions stay awake afterwards, like after a bite.
+  const beatDrum = () => {
+    setAwake(LIONS.map(() => true));
+    setPlayed(true);
+    const el = stage.current;
+    if (!el || matchMedia(REDUCE).matches) return;
+    drumTimers.current.forEach(clearTimeout);
+    const end = () => {
+      delete el.dataset.playing;
+      finale.current = null;
+      schedule();
     };
-  }, []);
+    end();
+    el.getBoundingClientRect(); // restarts the beat from the first hit
+    el.dataset.playing = "";
+    const beat = DRUM_BEAT * 1000;
+    drumTimers.current = [
+      setTimeout(() => {
+        const box = document.querySelector(MENU_TRIGGER)?.getBoundingClientRect();
+        if (box) finale.current = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        schedule();
+      }, DRUM_FINALE.start * beat),
+      setTimeout(end, DRUM_FINALE.end * beat),
+    ];
+  };
 
   return (
-    <div
-      ref={row}
-      role="group"
-      aria-label={LIONS_GROUP_LABEL}
-      onPointerMove={onRowMove}
-      onPointerLeave={onRowLeave}
-      className="mx-auto mt-16 flex max-w-[720px] items-end justify-center"
-    >
-      {LIONS.map((lion, i) => (
-        <button
-          key={lion.color}
-          ref={(el) => {
-            buttons.current[i] = el;
-          }}
-          type="button"
-          aria-label={`Wake the ${lion.color} lion`}
-          data-awake={awake[i]}
-          onPointerEnter={onLionEnter(i)}
-          onClick={onLionClick(i)}
-          className={`lion block cursor-pointer rounded-[6px] ${lion.className}`}
-        >
-          <div
-            ref={(el) => {
-              heads.current[i] = el;
-            }}
-            className="lion-watch"
-          >
-            <div
+    <div ref={stage}>
+      {/* pb-14 reserves the name labels' space, so showing one never shifts layout. */}
+      <div
+        ref={row}
+        role="group"
+        aria-label={LIONS_GROUP_LABEL}
+        onPointerMove={onRowMove}
+        onPointerLeave={onRowLeave}
+        className="mx-auto mt-16 flex max-w-[720px] items-end justify-center pb-14"
+      >
+        {LIONS.map((lion, i) => {
+          const name = LION_NAMES[lion.color];
+          return (
+            <button
+              key={lion.color}
               ref={(el) => {
-                bites.current[i] = el;
+                buttons.current[i] = el;
               }}
-              className="lion-bite"
-              onAnimationEnd={(e) => {
-                if (e.animationName === "lion-bite") delete e.currentTarget.dataset.biting;
-              }}
+              type="button"
+              aria-label={lionLabel(lion.color)}
+              aria-describedby={"line" in name ? `${uid}-${lion.color}` : undefined}
+              data-awake={awake[i]}
+              onPointerEnter={onLionEnter(i)}
+              onClick={onLionClick(i)}
+              className={`lion relative block cursor-pointer rounded-[6px] ${lion.className}`}
             >
-              <div className="lion-breathe relative" style={breathe(i)}>
-                <Image
-                  src={lion.src}
-                  width={lion.width}
-                  height={lion.height}
-                  alt=""
-                  sizes={lion.color === "red" ? "(max-width: 784px) 40vw, 288px" : "(max-width: 784px) 33vw, 238px"}
-                  loading={lion.color === "red" ? "eager" : "lazy"}
-                  className={`lion-img h-auto w-full ${"open" in lion ? "lion-shut" : ""}`}
-                />
-                {"open" in lion && (
-                  // Loaded eagerly (invisible until a bite) so the first swap never flickers.
-                  <Image
-                    src={lion.open}
-                    width={lion.width}
-                    height={lion.height}
-                    alt=""
-                    sizes="(max-width: 784px) 40vw, 288px"
-                    loading="eager"
-                    className="lion-img lion-open absolute inset-0 h-auto w-full"
-                  />
-                )}
+              <div
+                ref={(el) => {
+                  heads.current[i] = el;
+                }}
+                className="lion-watch"
+              >
+                <div className="lion-beat" style={{ "--i": i } as CSSProperties}>
+                  <div
+                    ref={(el) => {
+                      bites.current[i] = el;
+                    }}
+                    className="lion-bite"
+                    onAnimationEnd={(e) => {
+                      if (e.animationName === "lion-bite") delete e.currentTarget.dataset.biting;
+                    }}
+                  >
+                    <div className="lion-breathe relative" style={breathe(i)}>
+                      <Image
+                        src={lion.src}
+                        width={lion.width}
+                        height={lion.height}
+                        alt=""
+                        sizes={lion.color === "red" ? "(max-width: 784px) 40vw, 288px" : "(max-width: 784px) 33vw, 238px"}
+                        loading={lion.color === "red" ? "eager" : "lazy"}
+                        className={`lion-img h-auto w-full ${"open" in lion ? "lion-shut" : ""}`}
+                      />
+                      {"open" in lion && (
+                        // Loaded eagerly (invisible until a bite) so the first swap never flickers.
+                        <Image
+                          src={lion.open}
+                          width={lion.width}
+                          height={lion.height}
+                          alt=""
+                          sizes="(max-width: 784px) 40vw, 288px"
+                          loading="eager"
+                          className="lion-img lion-open absolute inset-0 h-auto w-full"
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </button>
-      ))}
+              {/* The name is already in aria-label; only red's extra line is described. */}
+              <span className="lion-name absolute inset-x-0 top-full mt-3 text-center font-mono leading-[1.4]">
+                <span className="block text-[0.75rem] text-ink">{name.name}</span>
+                {"line" in name && (
+                  <span id={`${uid}-${lion.color}`} className="block text-[0.6875rem] text-muted">
+                    {name.line}
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Two sticks: the right one is the left one mirrored about the drum's centre. */}
+      <button
+        type="button"
+        aria-label={DRUM_LABEL}
+        data-played={played}
+        onClick={beatDrum}
+        className="drum relative mx-auto block h-[140px] w-[140px] cursor-pointer rounded-[6px]"
+      >
+        <Image
+          src="/performance/drum.webp"
+          width={586}
+          height={700}
+          alt=""
+          sizes="88px"
+          className="drum-body absolute inset-x-0 bottom-0 mx-auto h-auto w-[88px]"
+        />
+        {[false, true].map((mirrored) => (
+          <span key={String(mirrored)} className={`absolute inset-0 ${mirrored ? "-scale-x-100" : ""}`}>
+            <Image
+              src="/performance/drumstick.webp"
+              width={69}
+              height={420}
+              alt=""
+              sizes="10px"
+              className="drum-stick absolute left-[7px] top-[-54px] h-[58px] w-auto"
+            />
+          </span>
+        ))}
+      </button>
     </div>
   );
 }

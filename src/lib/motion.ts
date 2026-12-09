@@ -9,6 +9,15 @@ export const EASE_OUT = [0.2, 0.8, 0.2, 1] as const;
 /** Photo-book page turn. */
 export const EASE_PAGE = [0.45, 0.05, 0.3, 1] as const;
 
+/**
+ * The drum performance's one tempo, in seconds per beat (DESIGN.md "The drum"). The
+ * sticks, squash and lion bobs are one CSS keyframe bar (soft, soft, ACCENT) of 3
+ * beats played twice; the finale head turn then holds 3 beats: 9 × 0.29s ≈ 2.6s.
+ */
+export const DRUM_BEAT = 0.29;
+/** When the finale head turn starts and ends, in beats. */
+export const DRUM_FINALE = { start: 6, end: 9 } as const;
+
 export const cssEase = (ease: readonly number[]) => `cubic-bezier(${ease.join(", ")})`;
 
 /** Durations in seconds (framer-motion's unit). */
@@ -38,8 +47,11 @@ export const motionCssVars = {
   "--motion-popup-out": `${DURATION.popupOut}s`,
   "--motion-watch": `${DURATION.lionWatch}s`,
   "--motion-bite": `${DURATION.lionBite}s`,
+  "--drum-beat": `${DRUM_BEAT}s`,
 } as CSSProperties;
 
+/** How long a tapped lion's name stays shown on touch screens, in seconds. */
+export const LION_NAME_HOLD = 2;
 /** Per-lion cooldown between bites, in seconds. */
 export const BITE_COOLDOWN = 1.5;
 /** Idle "breathe" period range per lion, in seconds (staggered). */

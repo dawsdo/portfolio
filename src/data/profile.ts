@@ -26,11 +26,21 @@ export const LION_LINE =
 
 /** Hero lion caption: `pointer` for mouse/trackpad, `touch` for phones and tablets. */
 export const LIONS_CAPTION = {
-  pointer: "Three lions, one team · bring your cursor close, or tap one",
-  touch: "Three lions, one team · tap a lion",
+  pointer: "Three lions, one team · hover for their names, or beat the drum",
+  touch: "Three lions, one team · tap the drum",
 };
 export const LIONS_GROUP_LABEL =
   "Our team's three lion-dance heads, painted: yellow, red and black";
+/** Shown under a lion on hover, focus or tap. */
+export const LION_NAMES = {
+  yellow: { name: "Durian" },
+  red: { name: "Mangosteen", line: "I danced the head" },
+  black: { name: "Longan" },
+} as const;
+/** A lion button's accessible name; it includes the visible name (WCAG 2.5.3). */
+export const lionLabel = (color: keyof typeof LION_NAMES) =>
+  `Wake ${LION_NAMES[color].name}, the ${color} lion`;
+export const DRUM_LABEL = "Beat the drum";
 
 /** Lion menu and its message form (CONTENT.md "Lion menu"). */
 export const LION_MENU = {

@@ -59,7 +59,7 @@ Name (per-letter spans) → tagline → status row (mono 13px: "● Open to Spri
 - **Per-letter lift:** each letter of the name is its own `aria-hidden` span; on hover it lifts 7px (`.3s cubic-bezier(.2,.8,.2,1)`). The `h1` keeps `aria-label="Dawson Do"`.
 
 ### Three lions (signature element)
-Yellow, red, black impasto lion heads in a row, max 720px wide, centered, bottom-aligned. Widths 33% / 40% / 33%, red in front with `margin: 0 -3%`. Each lion is a `<button aria-label="Wake the {color} lion">`. Caption below (mono 11px, muted). Hovering or focusing a lion shows its name under it (names in CONTENT.md); a lion with no name yet shows no label.
+Yellow, red, black impasto lion heads in a row, max 720px wide, centered, bottom-aligned. Widths 33% / 40% / 33%, red in front with `margin: 0 -3%`. Each lion is a `<button aria-label="Wake {name}, the {color} lion">` (e.g. "Wake Durian, the yellow lion"), so the accessible name includes the visible name (WCAG 2.5.3). Caption below (mono 11px, muted). Hovering or focusing a lion shows its name under it (names in CONTENT.md); on touch screens a tap shows it for about 2s along with the bite, also under reduced motion. The row reserves the label space, so a name never shifts layout.
 
 States:
 - **Idle:** grayscale (`filter: grayscale(1) contrast(1.05)`), slow "breathe" (scale 1.015, 4.2–5.1s, staggered per lion). The breathe is treated as decorative under WCAG 2.2.2 (a 1.5% scale, off under reduced motion), so it has no pause control.

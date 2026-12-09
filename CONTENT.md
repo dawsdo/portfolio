@@ -22,10 +22,10 @@ Items marked `[KEEP EXISTING]` already exist in the repo's data files (`src/data
 - Caption (mouse/trackpad): Three lions, one team · hover for their names, or beat the drum
 - Caption (touch devices): Three lions, one team · tap the drum
 - Group label (screen readers): Our team's three lion-dance heads, painted: yellow, red and black
-- Lion names (shown under a lion on hover or focus):
+- Lion names (shown under a lion on hover or focus, or for a moment after a tap on touch screens):
   - Yellow: Durian
   - Red: Mangosteen, plus the line "I danced the head"
-  - Black: no name yet. Show no label (not a `[placeholder]`) until one is chosen.
+  - Black: Longan
 - Drum button label: Beat the drum
 - Assets: `public/lions/red.webp`, `public/lions/red-open.webp`, `public/lions/yellow.webp`, `public/lions/black.webp`, `public/performance/drum.webp`, `public/performance/drumstick.webp`
 - Yellow and black open-mouth paintings: [pending — use closed images, no mouth swap for those two]

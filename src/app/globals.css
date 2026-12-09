@@ -53,14 +53,29 @@ body {
   transition: transform var(--motion-lift) var(--motion-ease);
 }
 
-/* Lions and photos: grayscale until hovered/focused (or, for the book, turned) */
-.lion-img {
+/* Lions, drum and photos: grayscale until hovered/focused (or woken, played, turned) */
+.lion-img,
+.drum img {
   filter: grayscale(1) contrast(1.05);
   transition: filter var(--motion-callout) var(--motion-ease);
 }
 .lion:focus-visible .lion-img,
-.lion[data-awake="true"] .lion-img {
+.lion[data-awake="true"] .lion-img,
+.drum:focus-visible img,
+.drum[data-played="true"] img {
   filter: none;
+}
+/* A lion's name: fades in under it on hover, focus or (touch) tap, in space the row
+   reserves. data-named is set by Lions.tsx for a couple of seconds after a tap.
+   Only hoverable while shown, so the empty space under a lion isn't a hover zone. */
+.lion-name {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-popup-in) var(--motion-ease);
+}
+.lion:focus-visible .lion-name,
+.lion[data-named] .lion-name {
+  opacity: 1;
 }
 /* A focused lion rises above its neighbours (the red one overlaps both by 3%) so its
    whole focus ring shows. Unlayered, so it beats the red lion's z-10 utility. */
@@ -71,7 +86,8 @@ body {
 
 /* Three lions (DESIGN.md "Three lions"). Each layer owns one transform, so they
    compose instead of fighting: watching (Lions.tsx writes it, eased by this
-   transition) > bite (keyframes) > breathe (keyframes) > paintings. */
+   transition; the drum finale reuses it) > drum beat (keyframes) > bite (keyframes)
+   > breathe (keyframes) > paintings. */
 .lion-watch {
   transition: transform var(--motion-watch) var(--motion-ease);
 }
@@ -130,6 +146,71 @@ body {
     transform: translate(calc(var(--lx) * 0.2), calc(var(--ly) * 0.2)) scale(1);
   }
 }
+/* The drum (DESIGN.md "The drum"). Lions.tsx sets data-playing on the stage. Each
+   keyframe set is one bar on the shared tempo (--drum-beat, motion.ts): soft, soft,
+   ACCENT, hits one beat apart at 1/12, 5/12 and 9/12 of the bar, played twice. */
+[data-playing] .drum-stick,
+[data-playing] .drum-body,
+[data-playing] .lion-beat {
+  animation: var(--bar-anim) calc(var(--drum-beat) * 3) var(--motion-ease) var(--bar-delay, 0s) 2;
+}
+/* Sticks pivot on the grip; the tip meets the drum head at 142deg. Rest is raised. */
+.drum-stick {
+  --bar-anim: drum-stick;
+  transform-origin: 50% 100%;
+  transform: rotate(128deg);
+}
+@keyframes drum-stick {
+  8.33%,
+  41.67%,
+  75% {
+    transform: rotate(142deg);
+  }
+  25% {
+    transform: rotate(124deg);
+  }
+  58.33% {
+    transform: rotate(108deg); /* wind up for the accent */
+  }
+}
+.drum-body {
+  --bar-anim: drum-squash;
+  transform-origin: 50% 100%;
+}
+@keyframes drum-squash {
+  8.33%,
+  41.67% {
+    transform: scale(1.03, 0.97);
+  }
+  75% {
+    transform: scale(1.05, 0.95);
+  }
+  20%,
+  53.33%,
+  90% {
+    transform: none;
+  }
+}
+/* Lions bob on soft hits and rise on the accent, staggered by --i (0, 1, 2). */
+.lion-beat {
+  --bar-anim: lion-beat;
+  transform-origin: 50% 100%;
+  --bar-delay: calc(var(--i) * var(--drum-beat) / 6);
+}
+@keyframes lion-beat {
+  8.33%,
+  41.67% {
+    transform: translateY(2%);
+  }
+  25%,
+  58.33% {
+    transform: none;
+  }
+  75% {
+    transform: translateY(-6%);
+  }
+}
+
 /* Open-mouth painting shown from 12% to 36% of the bite (step-end holds each value). */
 .lion-open {
   opacity: 0;
@@ -178,6 +259,7 @@ body {
     transform: translateY(-7px);
   }
   .lion:hover .lion-img,
+  .drum:hover img,
   .book:hover .book-photo,
   .earned-color:hover {
     filter: none;
@@ -185,6 +267,10 @@ body {
   .media-row:hover .callout {
     transform: translate(-10px, -8px);
     box-shadow: var(--shadow-page);
+  }
+  .lion:hover .lion-name {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -229,7 +315,11 @@ body {
   .swap-in {
     animation-name: fade-in;
   }
-  /* No breathe, no bite (Lions.tsx also skips watching). */
+  /* No breathe, no bite, no drum performance (Lions.tsx also skips watching and the
+     finale; the drum and lions just fade their color on). */
+  [data-playing] .drum-stick,
+  [data-playing] .drum-body,
+  [data-playing] .lion-beat,
   .lion-breathe,
   .lion-bite[data-biting],
   .lion-bite[data-biting] .lion-open,
