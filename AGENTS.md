@@ -16,7 +16,7 @@ npm run dev        # dev server on :3000
 npm run build      # production build
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint (flat config, eslint-config-next)
-npm test           # node:test unit tests (src/**/*.test.mjs; Node strips TS types on import); runs zero tests until the testing task
+npm test           # node:test unit tests (src/**/*.test.mjs; Node strips TS types on import, so tested modules use relative imports, not @/)
 pre-commit run --all-files   # gitleaks + hygiene + tsc + eslint
 ```
 
@@ -29,10 +29,20 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
   studies, and a custom 404 (`Terminal404`). `redirects()` in `next.config.ts` sends
   /about, /projects, /experience and /contact to home anchors, and /projects/drone to
   /projects/collision-cv. `/journal` comes later.
-- `src/components/LionMenu.tsx` — the menu (DESIGN.md "The menu"), mounted once in
+- `src/components/Menu.tsx` — the menu (DESIGN.md "The menu"), mounted once in
   `layout.tsx` so ⌘K / Ctrl+K works on every page. Native modal `<dialog>`
-  (showModal gives the focus trap and Escape); holds the "Leave a message" form,
-  posted to `src/lib/formspree.ts`. Hidden without JS; the footer mailto is the fallback.
+  (showModal gives the focus trap and Escape), placed below whichever trigger shows;
+  holds the "Leave a message" form, posted to `src/lib/formspree.ts`. Two triggers,
+  both marked `data-menu-trigger`, one visible at a time (globals.css): the hanging
+  envelope (`MenuEnvelope.tsx`, damped string swing) on wide fine-pointer screens, the
+  header "Menu" button (`Nav.tsx`) everywhere else. `src/lib/menu.ts` is the glue:
+  window events for "open" (header button) and "nudge" (drum accents in `Lions.tsx`),
+  plus `visibleMenuTrigger()`. Without JS neither trigger shows: phones get a plain
+  `<details>` link dropdown, wider screens keep the nav links, and the footer mailto
+  replaces the form.
+- `src/lib/tet.ts` — Tết season check (pure, tested in `tet.test.mjs`) over the
+  hand-checked dates in `profile.ts`. In `npm run dev`, add `?tet` to any URL to preview
+  the season; production builds ignore it.
 - `src/data/` — code-side copies of CONTENT.md's facts (`profile.ts`, `projects.ts`,
   `experience.ts`, `skills.ts`, `book.ts`) shared by UI components; they must match
   CONTENT.md, the source of the short copy. Add new facts to CONTENT.md first, then

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
-import LionMenu from "@/components/LionMenu";
+import Menu from "@/components/Menu";
 import { motionCssVars } from "@/lib/motion";
 
 // Variable font: `axes` (optical size) requires the full weight range, which covers
@@ -46,7 +46,7 @@ export default function RootLayout({
         </a>
         <Nav />
         {children}
-        <LionMenu />
+        <Menu />
       </body>
     </html>
   );

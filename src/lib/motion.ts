@@ -17,6 +17,16 @@ export const EASE_PAGE = [0.45, 0.05, 0.3, 1] as const;
 export const DRUM_BEAT = 0.29;
 /** When the finale head turn starts and ends, in beats. */
 export const DRUM_FINALE = { start: 6, end: 9 } as const;
+/** The two accent hits, in beats: 75% of each 3-beat bar (the keyframes in globals.css). */
+export const DRUM_ACCENTS = [2.25, 5.25] as const;
+
+/**
+ * The hanging menu envelope's damped string swing (DESIGN.md "The menu"): `period` in
+ * seconds, `settle` = seconds until a swing has died down (~2% left), `maxDeg` = the
+ * largest swing ever allowed. `brush` is deg/s added per px of horizontal mouse
+ * movement over an envelope; `nudge` is deg/s per drum accent.
+ */
+export const ENVELOPE_SWING = { period: 1.2, settle: 3, maxDeg: 9, brush: 0.45, nudge: 18 } as const;
 
 export const cssEase = (ease: readonly number[]) => `cubic-bezier(${ease.join(", ")})`;
 
@@ -29,7 +39,7 @@ export const DURATION = {
   calloutLift: 0.5,
   pageTurn: 0.75,
   decode: 0.65,
-  /** Lion menu panel: fade in, then a slightly quicker fade out. */
+  /** Menu panel: fade in, then a slightly quicker fade out. */
   popupIn: 0.2,
   popupOut: 0.15,
 } as const;

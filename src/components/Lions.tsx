@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { BITE_COOLDOWN, BREATHE_RANGE, DRUM_BEAT, DRUM_FINALE, LION_NAME_HOLD } from "@/lib/motion";
+import { BITE_COOLDOWN, BREATHE_RANGE, DRUM_ACCENTS, DRUM_BEAT, DRUM_FINALE, LION_NAME_HOLD } from "@/lib/motion";
+import { nudgeMenu, visibleMenuTrigger } from "@/lib/menu";
 import { DRUM_LABEL, LION_NAMES, LIONS_GROUP_LABEL, lionLabel } from "@/data/profile";
 
 // Yellow, red, black: widths 33% / 40% / 33%, red in front overlapping by 3% each side.
@@ -23,9 +24,6 @@ const breathe = (i: number) => {
 
 const HOVER = "(hover: hover) and (pointer: fine)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
-// The drum finale looks at the visible menu trigger. Until the hanging envelope exists
-// that is LionMenu's round button; the envelope task points this at whichever shows.
-const MENU_TRIGGER = ".lion-menu-btn";
 
 const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
 
@@ -37,7 +35,8 @@ const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
  * hover bite need a real hover pointer; tap, click, Enter and Space bite straight ahead.
  * Drum (DESIGN.md "The drum"): data-playing on the stage starts the CSS beat bars
  * (sticks, squash, lion bobs on their own .lion-beat layer); the finale reuses the
- * watching code, aimed at the menu trigger instead of the pointer.
+ * watching code, aimed at the visible menu trigger (hanging envelope or header "Menu"
+ * button) instead of the pointer; the accents nudge the envelope (lib/menu.ts).
  */
 export default function Lions() {
   const [awake, setAwake] = useState<boolean[]>(() => LIONS.map(() => false));
@@ -131,6 +130,17 @@ export default function Lions() {
     return () => io.disconnect();
   }, []);
 
+  // Leaving the page mid-performance or mid-name: stop every pending timer and frame.
+  useEffect(() => {
+    const drum = drumTimers.current;
+    const names = nameTimers.current;
+    return () => {
+      drum.forEach(clearTimeout);
+      names.forEach(clearTimeout);
+      cancelAnimationFrame(frame.current);
+    };
+  }, []);
+
   // One performance. Pressing again mid-way restarts it: drop data-playing, force a
   // style recalc so the CSS animations forget their progress, then set it again.
   // Reduced motion: color only. The lions stay awake afterwards, like after a bite.
@@ -140,6 +150,7 @@ export default function Lions() {
     const el = stage.current;
     if (!el || matchMedia(REDUCE).matches) return;
     drumTimers.current.forEach(clearTimeout);
+    drumTimers.current.length = 0;
     const end = () => {
       delete el.dataset.playing;
       finale.current = null;
@@ -149,14 +160,15 @@ export default function Lions() {
     el.getBoundingClientRect(); // restarts the beat from the first hit
     el.dataset.playing = "";
     const beat = DRUM_BEAT * 1000;
-    drumTimers.current = [
+    drumTimers.current.push(
+      ...DRUM_ACCENTS.map((b) => setTimeout(nudgeMenu, b * beat)),
       setTimeout(() => {
-        const box = document.querySelector(MENU_TRIGGER)?.getBoundingClientRect();
+        const box = visibleMenuTrigger()?.getBoundingClientRect();
         if (box) finale.current = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
         schedule();
       }, DRUM_FINALE.start * beat),
       setTimeout(end, DRUM_FINALE.end * beat),
-    ];
+    );
   };
 
   return (

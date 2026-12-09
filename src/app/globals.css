@@ -290,11 +290,11 @@ body {
   animation: fade-up var(--motion-swap) var(--motion-ease);
 }
 
-/* Mobile menu: <details> without the default marker */
-.nav-menu > summary {
+/* No-JS phone nav (Nav.tsx): a <details> dropdown, without the default marker */
+.nav-fallback > summary {
   list-style: none;
 }
-.nav-menu > summary::-webkit-details-marker {
+.nav-fallback > summary::-webkit-details-marker {
   display: none;
 }
 
@@ -328,98 +328,133 @@ body {
   }
 }
 
-/* ── Lion menu (LionMenu.tsx) ─────────────────────────────────────────── */
-
-/* Without JS the menu can't open, so the button isn't shown (footer mailto instead). */
-@media (scripting: none) {
-  .lion-menu-btn {
+/* ── Menu (Menu.tsx, MenuEnvelope.tsx, Nav.tsx) ─────────────────────────
+   Two triggers, one visible at a time (DESIGN.md "The menu"): the hanging envelope
+   where a fine hover pointer and ≥1100px of width can hold it, the header "Menu"
+   button everywhere else. Both need JS; without it phones get the plain <details>
+   dropdown of links and wider screens keep the visible nav links. */
+.menu-hang,
+.nav-fallback {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
+  .menu-hang {
+    display: block;
+  }
+  .menu-header-btn {
     display: none;
   }
 }
-.lion-menu-btn {
-  transition: transform var(--motion-lift) var(--motion-ease);
-}
-.lion-menu-btn:focus-visible {
-  transform: scale(1.15);
-}
-/* Color is earned only where hover exists; touch screens show the lion in color. */
-@media (hover: hover) {
-  .lion-menu-btn img {
-    filter: grayscale(1);
-    transition: filter var(--motion-callout) var(--motion-ease);
-  }
-  .lion-menu-btn:hover img,
-  .lion-menu-btn:focus-visible img {
-    filter: none;
+@media (scripting: none) {
+  .menu-hang,
+  .menu-header-btn {
+    display: none;
   }
 }
-@media (hover: hover) and (pointer: fine) {
-  .lion-menu-btn:hover {
-    transform: scale(1.15);
+@media (scripting: none) and (max-width: 639.98px) {
+  .nav-fallback {
+    display: block;
   }
+}
+
+/* Centred in the right margin (column 880px), never closer than 16px to the edge.
+   Fixed: site chrome that stays while you scroll. */
+.menu-hang {
+  right: max(16px, calc((100% - 880px) / 4 - 38px));
+}
+/* Each string swings about its top end (MenuEnvelope.tsx writes the rotation). */
+.menu-swing {
+  transform-origin: 50% 0;
+}
+/* Grayscale until hovered or focused, like the lions; the color fades on. */
+.menu-hang img {
+  filter: grayscale(1) contrast(1.05);
+  transition: filter var(--motion-callout) var(--motion-ease);
+}
+.menu-envelope:hover img,
+.menu-envelope:focus-visible img {
+  filter: none;
+}
+/* Tết (DESIGN.md "The menu"): both envelopes in color from the start, and the menu
+   envelope's soft gold glow, the one seasonal exception to "no glows". */
+.menu-hang[data-tet] img {
+  filter: none;
+}
+.menu-hang[data-tet] .menu-envelope img {
+  filter: drop-shadow(0 0 10px rgb(212 164 55 / 0.55));
 }
 
 /* No keyboard shortcut on touch screens, so no shortcut tip. Same query as the lion captions. */
 @media (hover: none), (pointer: coarse) {
-  .lion-menu-tip {
+  .menu-tip {
     display: none;
   }
 }
 
+/* Just below the visible trigger, right-aligned with it (Menu.tsx sets --menu-top and
+   --menu-right on open), clamped so the panel stays inside the viewport: 16px side
+   margins when the screen is narrower than 340px plus margins. */
+.menu-panel {
+  top: var(--menu-top, 16px);
+  right: clamp(16px, var(--menu-right, 16px), calc(100% - min(340px, 100% - 32px) - 16px));
+  width: min(340px, 100% - 32px);
+  max-width: none; /* the UA's dialog:modal cap (100% - 6px - 2em) would undercut the 16px margins */
+  max-height: calc(100dvh - var(--menu-top, 16px) - 16px);
+}
+
 /* The panel scrolls, so the full-width search box's 4px-offset ring would be clipped
    to a bar; draw it inside instead. (Unlayered, like the global :focus-visible rule.) */
-.lion-menu input[type="search"]:focus-visible {
+.menu-panel input[type="search"]:focus-visible {
   outline-offset: -6px;
 }
 
 /* The page behind the open menu doesn't scroll; the gutter stays so nothing shifts. */
-html:has(.lion-menu[open]) {
+html:has(.menu-panel[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
 }
 
-/* popupIn / popupOut: grows from the button's corner. display + overlay transition
+/* popupIn / popupOut: grows from the trigger's corner. display + overlay transition
    discretely so the dialog stays visible (and in the top layer) while it fades out. */
-.lion-menu,
-.lion-menu::backdrop {
+.menu-panel,
+.menu-panel::backdrop {
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: var(--motion-popup-out);
   transition-timing-function: var(--motion-ease);
   transition-behavior: allow-discrete;
 }
-.lion-menu {
+.menu-panel {
   transform: scale(0.97);
-  transform-origin: bottom right;
+  transform-origin: top right;
 }
-.lion-menu[open],
-.lion-menu[open]::backdrop {
+.menu-panel[open],
+.menu-panel[open]::backdrop {
   opacity: 1;
   transition-duration: var(--motion-popup-in);
 }
-.lion-menu[open] {
+.menu-panel[open] {
   transform: none;
 }
 @starting-style {
-  .lion-menu[open],
-  .lion-menu[open]::backdrop {
+  .menu-panel[open],
+  .menu-panel[open]::backdrop {
     opacity: 0;
   }
-  .lion-menu[open] {
+  .menu-panel[open] {
     transform: scale(0.97);
   }
 }
 
-/* Reduced motion: the same fade, no scale (also no button grow). */
+/* Reduced motion: the same fade, no scale. (The envelopes don't swing either:
+   MenuEnvelope.tsx ignores brushes and drum nudges; their color still fades on.) */
 @media (prefers-reduced-motion: reduce) {
-  .lion-menu,
-  .lion-menu[open],
-  .lion-menu-btn:focus-visible,
-  .lion-menu-btn:hover {
+  .menu-panel,
+  .menu-panel[open] {
     transform: none;
   }
   @starting-style {
-    .lion-menu[open] {
+    .menu-panel[open] {
       transform: none;
     }
   }

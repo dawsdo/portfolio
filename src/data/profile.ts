@@ -42,11 +42,26 @@ export const lionLabel = (color: keyof typeof LION_NAMES) =>
   `Wake ${LION_NAMES[color].name}, the ${color} lion`;
 export const DRUM_LABEL = "Beat the drum";
 
-/** Lion menu and its message form (CONTENT.md "Lion menu"). */
-export const LION_MENU = {
+/** Header pages (Nav) and the menu's Pages group, in order; Résumé follows them. */
+export const PAGES = [
+  { label: "Work", href: "/#work" },
+  { label: "About", href: "/#about" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Journal", href: "/journal" },
+] as const;
+export const RESUME_LABEL = "Résumé";
+
+/** The menu and its message form (CONTENT.md "Menu"). */
+export const MENU = {
+  /** Beside the hanging envelope; the shortcut is added after mount. */
+  trigger: "menu",
+  shortcut: { mac: "⌘K", other: "Ctrl K" },
+  /** The header button wherever the envelope doesn't show. */
+  header: "Menu",
   button: "Open menu",
   dialog: "Menu",
   search: "Jump to",
+  pages: "Pages",
   projects: "Projects",
   actions: "Actions",
   copyEmail: "Copy email",
@@ -69,6 +84,26 @@ export const LION_MENU = {
     failed: `Couldn't send that. Your message is still here: try again, or email ${EMAIL}.`,
   },
 } as const;
+
+/** Tết season top line: one wish, picked at random per page load. */
+export const TET_WISHES = ["Chúc mừng năm mới", "An khang thịnh vượng", "Vạn sự như ý"] as const;
+/**
+ * First day of each lunar year, Vietnam time (CONTENT.md "Menu"). Hand-checked, not
+ * computed: Vietnam reckons the lunar calendar on GMT+7, so some years (2030) differ
+ * from Chinese New Year. Add later years before 2036.
+ */
+export const TET_DATES = [
+  "2027-02-06",
+  "2028-01-26",
+  "2029-02-13",
+  "2030-02-02",
+  "2031-01-23",
+  "2032-02-11",
+  "2033-01-31",
+  "2034-02-19",
+  "2035-02-08",
+  "2036-01-28",
+] as const;
 
 /** CONTENT.md: "© {current year}". Computed at build/render time, never hardcoded. */
 export const footerLine = () =>

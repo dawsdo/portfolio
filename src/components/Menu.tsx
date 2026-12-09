@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   useEffect,
@@ -8,19 +7,25 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
   type SubmitEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { EMAIL, LION_MENU as T, RESUME_HREF } from "@/data/profile";
+import { EMAIL, MENU as T, PAGES, RESUME_HREF, RESUME_LABEL, TET_DATES, TET_WISHES } from "@/data/profile";
 import { PROJECTS } from "@/data/projects";
 import { FORMSPREE_URL } from "@/lib/formspree";
+import { onOpenMenu, visibleMenuTrigger } from "@/lib/menu";
+import { inTetSeason } from "@/lib/tet";
 import { NewTabHint } from "@/components/ui";
+import MenuEnvelope from "@/components/MenuEnvelope";
 
-// DESIGN.md "Lion menu": floating red-lion button + ⌘K / Ctrl+K open a native modal
-// <dialog>. showModal() gives the focus trap (page made inert), Escape and top-layer
-// stacking for free; this file only adds the shortcut, backdrop click, focus return
-// and the message form. Without JS the button is hidden (globals.css, scripting: none)
+// DESIGN.md "The menu": the hanging envelope (MenuEnvelope.tsx), the header "Menu"
+// button (Nav.tsx, via openMenu() in lib/menu.ts) and ⌘K / Ctrl+K open a native modal
+// <dialog>, placed just below whichever trigger shows. showModal() gives the focus trap
+// (page made inert), Escape and top-layer stacking for free; this file adds the
+// shortcut, placement, backdrop click, focus return and the message form. Without JS
+// neither trigger shows (globals.css, scripting: none): the header keeps plain links
 // and the footer's mailto link is the way to get in touch.
 
 type FieldName = "name" | "email" | "message";
@@ -42,16 +47,35 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").to
 const isTextField = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || t.matches("input, textarea, select"));
 
-export default function LionMenu() {
+// Tết season (DESIGN.md "The menu"): the wish shown as the panel's top line, or null
+// outside the season. Decided in the browser (a prerendered page can't know today's
+// date) once per page load, so the wish never changes while the page is open. In
+// development, ?tet previews the season; the check compiles away in production builds.
+let tetWish: string | null | undefined;
+const getTetWish = () => {
+  if (tetWish === undefined) {
+    const preview = process.env.NODE_ENV === "development" && new URLSearchParams(location.search).has("tet");
+    tetWish =
+      preview || inTetSeason(new Date(), TET_DATES)
+        ? TET_WISHES[Math.floor(Math.random() * TET_WISHES.length)]
+        : null;
+  }
+  return tetWish;
+};
+const noSubscribe = () => () => {};
+
+export default function Menu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listViewRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const messageItemRef = useRef<HTMLButtonElement>(null);
   const downOnBackdrop = useRef(false);
+  const navigating = useRef(false);
   const uid = useId();
+  // Server and hydration render no wish; the browser's answer follows straight after.
+  const wish = useSyncExternalStore(noSubscribe, getTetWish, () => null);
 
   const [view, setView] = useState<"list" | "message">("list");
   const [query, setQuery] = useState("");
@@ -65,15 +89,28 @@ export default function LionMenu() {
   // focus the panel itself, so a phone doesn't raise its keyboard over the list
   // (typing still reaches the search box via onListKeyDown).
   const open = (fromKeyboard: boolean) => {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
     flushSync(() => {
       setView("list");
       setQuery("");
       setStatus("");
     });
-    dialogRef.current?.showModal();
-    (fromKeyboard ? searchRef.current : dialogRef.current)?.focus();
+    // Just below the visible trigger, right edges aligned. globals.css (.menu-panel)
+    // clamps these so the panel always stays inside the viewport.
+    const box = visibleMenuTrigger()?.getBoundingClientRect();
+    dialog.style.setProperty("--menu-top", `${Math.max(16, (box?.bottom ?? 0) + 8)}px`);
+    dialog.style.setProperty("--menu-right", `${box ? document.documentElement.clientWidth - box.right : 16}px`);
+    navigating.current = false;
+    dialog.showModal();
+    (fromKeyboard ? searchRef.current : dialog)?.focus();
   };
   const close = () => dialogRef.current?.close();
+  // Following a link moves the reader on, so focus doesn't jump back to the trigger.
+  const go = () => {
+    navigating.current = true;
+    close();
+  };
   const showForm = () => {
     flushSync(() => {
       setView("message");
@@ -96,9 +133,14 @@ export default function LionMenu() {
     if (dialog.open) close();
     else open(true);
   });
+  const onOpenRequest = useEffectEvent(open);
   useEffect(() => {
     window.addEventListener("keydown", onShortcut);
-    return () => window.removeEventListener("keydown", onShortcut);
+    const offOpen = onOpenMenu(onOpenRequest); // the header "Menu" button
+    return () => {
+      window.removeEventListener("keydown", onShortcut);
+      offOpen();
+    };
   }, []);
 
   // List view only. Up/Down move focus through the search box and the visible items,
@@ -134,6 +176,8 @@ export default function LionMenu() {
   };
 
   const show = (label: string) => fold(label).includes(fold(query.trim()));
+  const pages = PAGES.filter((p) => show(p.label));
+  const resumePage = show(RESUME_LABEL);
   const projects = PROJECTS.filter((p) => show(p.title));
   const actions = { copy: show(T.copyEmail), resume: show(T.resume), message: show(T.message) };
   const anyAction = actions.copy || actions.resume || actions.message;
@@ -179,33 +223,30 @@ export default function LionMenu() {
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        // detail is 0 when Enter/Space "clicked" the button, 1+ for a mouse click or tap.
-        onClick={(e) => open(e.detail === 0)}
-        aria-haspopup="dialog"
-        aria-keyshortcuts="Meta+K Control+K"
-        aria-label={T.button}
-        className="lion-menu-btn fixed bottom-4 right-4 z-40 flex size-[84px] items-center justify-center rounded-full border border-rule bg-card shadow-float sm:bottom-6 sm:right-6"
-      >
-        <Image src="/lions/red.webp" alt="" width={48} height={62} className="h-[62px] w-auto" />
-      </button>
+      <MenuEnvelope tet={wish !== null} onOpen={open} />
 
       <dialog
         ref={dialogRef}
         aria-label={T.dialog}
         tabIndex={-1}
         onKeyDown={onListKeyDown}
-        onClose={() => buttonRef.current?.focus()}
+        // preventScroll: the header button isn't fixed, and focusing it mustn't scroll.
+        onClose={() => {
+          if (!navigating.current) visibleMenuTrigger()?.focus({ preventScroll: true });
+        }}
         // Close only when both press and release land on the backdrop, so a text
         // selection dragged out of the panel doesn't close it.
         onPointerDown={(e) => (downOnBackdrop.current = e.target === e.currentTarget)}
         onClick={(e) => {
           if (downOnBackdrop.current && e.target === e.currentTarget) close();
         }}
-        className="lion-menu fixed inset-auto bottom-[112px] right-4 m-0 max-h-[calc(100dvh-128px)] w-[min(340px,calc(100vw-32px))] overflow-y-auto rounded-[6px] border border-rule bg-card p-0 text-ink shadow-float backdrop:bg-ink/15 sm:bottom-[120px] sm:right-6"
+        className="menu-panel fixed inset-auto m-0 overflow-y-auto rounded-[6px] border border-rule bg-card p-0 text-ink shadow-float backdrop:bg-ink/15"
       >
+        {wish && (
+          <p lang="vi" className="border-b border-rule px-5 py-3 text-center text-[1.0625rem] italic text-ink-2">
+            {wish}
+          </p>
+        )}
         <div ref={listViewRef} hidden={view !== "list"}>
           <label htmlFor={`${uid}-q`} className="sr-only">
             {T.search}
@@ -218,20 +259,46 @@ export default function LionMenu() {
             autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            // Enter in the search box follows the first match.
+            // Enter in the search box follows the first match. preventDefault stops the
+            // key's keypress, which would otherwise land on whatever focus returns to as
+            // the dialog closes (e.g. the trigger, re-opening the menu).
             onKeyDown={(e) => {
-              if (e.key === "Enter") listRef.current?.querySelector<HTMLElement>("a, button")?.click();
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              listRef.current?.querySelector<HTMLElement>("a, button")?.click();
             }}
             className="w-full border-b border-rule bg-transparent px-5 py-4 text-[1.0625rem] text-ink placeholder:text-muted"
           />
           <div ref={listRef} className="p-2">
+            {(pages.length > 0 || resumePage) && (
+              <>
+                <p id={`${uid}-g`} className={GROUP}>{T.pages}</p>
+                <ul aria-labelledby={`${uid}-g`}>
+                  {pages.map((p) => (
+                    <li key={p.href}>
+                      <Link href={p.href} onClick={go} className={ITEM}>
+                        {p.label}
+                      </Link>
+                    </li>
+                  ))}
+                  {resumePage && (
+                    <li>
+                      <a href={RESUME_HREF} target="_blank" rel="noopener noreferrer" onClick={go} className={ITEM}>
+                        {RESUME_LABEL}&nbsp;<span aria-hidden="true">↗</span>
+                        <NewTabHint />
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </>
+            )}
             {projects.length > 0 && (
               <>
                 <p id={`${uid}-p`} className={GROUP}>{T.projects}</p>
                 <ul aria-labelledby={`${uid}-p`}>
                   {projects.map((p) => (
                     <li key={p.slug}>
-                      <Link href={`/projects/${p.slug}`} onClick={close} className={ITEM}>
+                      <Link href={`/projects/${p.slug}`} onClick={go} className={ITEM}>
                         {p.title}
                       </Link>
                     </li>
@@ -252,7 +319,7 @@ export default function LionMenu() {
                   )}
                   {actions.resume && (
                     <li>
-                      <a href={RESUME_HREF} target="_blank" rel="noopener noreferrer" onClick={close} className={ITEM}>
+                      <a href={RESUME_HREF} target="_blank" rel="noopener noreferrer" onClick={go} className={ITEM}>
                         {T.resume}&nbsp;<span aria-hidden="true">↗</span>
                         <NewTabHint />
                       </a>
@@ -268,7 +335,7 @@ export default function LionMenu() {
                 </ul>
               </>
             )}
-            {!projects.length && !anyAction && <p className="px-3 py-2 font-mono text-xs text-muted">{T.noMatches}</p>}
+            {!pages.length && !resumePage && !projects.length && !anyAction && <p className="px-3 py-2 font-mono text-xs text-muted">{T.noMatches}</p>}
           </div>
         </div>
 
@@ -340,7 +407,7 @@ export default function LionMenu() {
         <p role="status" className="px-5 pb-3 font-mono text-xs text-ink-2 empty:pb-0">
           {status}
         </p>
-        <p className="lion-menu-tip border-t border-rule px-5 py-3 font-mono text-[0.6875rem] text-muted">
+        <p className="menu-tip border-t border-rule px-5 py-3 font-mono text-[0.6875rem] text-muted">
           {T.tip}
         </p>
       </dialog>
