@@ -63,3 +63,6 @@ NOTES.local.md
 
 # Playwright MCP test screenshots
 .playwright-mcp/
+
+# journal drafts (local only, never published)
+/content/journal/drafts/
