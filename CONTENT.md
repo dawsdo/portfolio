@@ -117,7 +117,8 @@ TypeScript, React, Next.js, Prisma, PostgreSQL, Python, Flask, Docker, AWS, Tail
 - Tết dates (first day of the lunar year, Vietnam time; the season runs 7 days before to 14 days after): 2027-02-06, 2028-01-26, 2029-02-13, 2030-02-02, 2031-01-23, 2032-02-11, 2033-01-31, 2034-02-19, 2035-02-08, 2036-01-28
   - 2030 is one day earlier than Chinese New Year (Feb 3), because Vietnam calculates the lunar calendar on GMT+7. That's why this is a hand-checked table, not a library calculation.
   - Add later years before 2036.
-- Top line outside Tết: none until the Journal exists; then one of today's two Journal quotes.
+- Top line outside Tết: none until the Journal exists; then one of the newest Journal entry's two quotes (rules in DESIGN.md "The menu"), with the line "— [source] · from [Mon D] →", e.g. "— Seneca · from Dec 3 →" ("— [source] · " left out when the quote has no source). Only "from Dec 3 →" is the link.
+- Journal (search results only, when a post title matches): the matching posts' titles
 - Assets: `public/performance/envelope.webp` (the menu envelope), `public/performance/envelope-loc.webp` (second envelope, Tết season only)
 
 ### Leave a message (form inside the menu)
@@ -132,20 +133,68 @@ TypeScript, React, Next.js, Prisma, PostgreSQL, Python, Flask, Docker, AWS, Tail
 
 - Title: Journal
 - Intro: Thoughts on building, school and life. Every entry carries the two quotes I'm holding onto that day.
-- Entry file `content/journal/<slug>.mdx`, frontmatter:
+- Empty state: No entries yet.
+- Launch entries: [placeholder — none written yet; ideas: "Why I took the chatbot off my portfolio", "Painting the eyes: how the lions on this site were made"]
+
+### Entries
+One entry per date in `content/journal/`; a second entry with the same date fails the build. Two kinds, told apart by `title`:
+
+- **Post** — `content/journal/<slug>.mdx`, frontmatter plus a Markdown body:
   ```yaml
   title: Why I took the chatbot off my portfolio
   date: 2026-12-03
-  excerpt: First few lines shown in the preview.
+  excerpt: One or two sentences, shown on the list and as the page description.
   quotes:
     - text: "First quote"
       source: Who said it
     - text: "Second quote"
       source: Who said it
-  note: Optional one line on why these quotes fit today.
+      lang: vi
+  note: Optional one line on why these quotes fit the day.
   ```
-- Reading time is computed from the body, never typed.
-- Launch entries: [placeholder — none written yet; ideas: "Why I took the chatbot off my portfolio", "Painting the eyes: how the lions on this site were made"]
+- **Quote day** — `content/journal/YYYY-MM-DD.mdx`, frontmatter only, no body:
+  ```yaml
+  date: 2026-12-03
+  quotes:
+    - text: "First quote"
+      source: Who said it
+    - text: "Second quote"
+      source:
+  note:
+  ```
+- With a `title` it's a post and must also have an `excerpt` and a body. Without one it's a quote day and must have neither. Anything in between (a title with no body, a body with no title, an excerpt on a quote day) fails the build.
+
+### Field rules
+Each rule fails the build unless it says "warning".
+- `date`: a real `YYYY-MM-DD` calendar date, read in UTC (YAML turns an unquoted date into UTC midnight, which would show as the day before in Alabama). Shown as typed and never compared to the current date: there's no scheduled publishing and no `draft` field (drafts live in their own folder, below).
+- `quotes`: exactly two, each `text` non-empty.
+  - `source`: optional free text; empty counts as absent.
+  - `lang`: optional language tag for a quote not in English (e.g. `vi`): a 2–3 letter code, optionally with a region. Missing means English.
+  - No citation fields (book, page, URL) and no translation field: a translation goes in the note.
+  - Over 240 characters: warning. The quote still shows in full in the Journal but never in the menu.
+- `note`: optional, one line, plain text (not Markdown); empty counts as absent. On a quote day it shows on the list row; on a post only under the quotes at the end of the post.
+- `excerpt`: posts only, required, plain text, one or two sentences. Over 200 characters: warning. Used on the list row, as the page description and in the RSS item.
+- Post slug (the filename): lowercase letters, digits and hyphens only, never date-shaped, so `/journal#2026-12-03` is always a quote day.
+- Quote-day filename: must equal its `date`.
+- Post images: in `public/journal/<slug>/`, written `![alt](/journal/<slug>/name.webp)`. Empty alt text fails the build.
+- Reading time: computed, never typed. Body words ÷ 200, rounded up, minimum 1, posts only. Markdown syntax (link URLs, image tags, heading markers) isn't counted; words in code blocks are; the quotes aren't.
+
+### Writing workflow
+- Daily: `npm run quote` creates `content/journal/YYYY-MM-DD.mdx` for today (this machine's local date) with `date` filled in, two empty text/source pairs and an empty note, prints the path, and reminds that quotes over 240 characters won't appear in the menu. It refuses if any entry already has today's date. `lang` isn't in the template; add it on the days you need it.
+- Drafts: `content/journal/drafts/` (gitignored, never read by the site, local only). Publishing a post = moving its file up one level. If that day already has a quote-day file, move its two quotes into the post and delete the quote-day file (the duplicate-date check catches it if you forget).
+- Launch: ship the Journal with at least one real entry.
+
+### Labels
+- Month heading: December 2026
+- Folded month: November 2026 · 3 posts · 27 quote days (singular: 1 post, 1 quote day; a zero count is left out: November 2026 · 27 quote days)
+- Row date: Dec 3 · post reading time: 6 min read · post link: Read →
+- Source line: — Seneca
+- Post page: back link "← Journal" · meta "Dec 3, 2026 · 4 min read" · end divider "QUOTES FROM DEC 3, 2026" (always with the year) · navigation "← Older", "All entries", "Newer →"
+- Page titles: Journal — Dawson Do · [post title] — Dawson Do
+
+### RSS (built at launch)
+- Channel title: Dawson Do — Journal · link: /journal · description: the intro above
+- Item description: the excerpt, a blank line, then each quote on its own line as “text” — Source (" — Source" left out when there's no source)
 
 ## Footer
 

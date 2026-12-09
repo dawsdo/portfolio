@@ -80,6 +80,6 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
 
 | Pri | Item |
 |-----|------|
-| P1 | Root `metadataBase` + OpenGraph/Twitter metadata in layout.tsx (needs production domain) |
+| P1 | Root `metadataBase` + OpenGraph/Twitter metadata in layout.tsx (needs production domain). When it lands, also build the Journal's `/journal/feed.xml` (RSS, posts only) and `sitemap.ts` (`/journal` + each post), specced in DESIGN.md "Journal" — not before |
 | P2 | Content-Security-Policy-Report-Only experiment |
 | P2 | Optional CI (typecheck + lint + build) |
