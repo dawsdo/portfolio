@@ -366,14 +366,28 @@ body {
 .menu-swing {
   transform-origin: 50% 0;
 }
-/* Grayscale until hovered or focused, like the lions; the color fades on. */
+/* At rest a soft grey wash: grayscale, lifted and flattened, then thinned toward the
+   paper with opacity(). The painted red is so dark that brightness/contrast alone
+   leave a dark blob (or blow the lettuce out to white); the wash keeps every detail.
+   Color (and full opacity) fades on when hovered or focused. */
 .menu-hang img {
-  filter: grayscale(1) contrast(1.05);
+  filter: grayscale(1) brightness(1.15) contrast(0.8) opacity(0.6);
   transition: filter var(--motion-callout) var(--motion-ease);
 }
 .menu-envelope:hover img,
 .menu-envelope:focus-visible img {
   filter: none;
+}
+/* The string matches the washed-out painted string stub at rest and darkens with the
+   color fade. In Tết the envelopes start in color, so their strings start dark too. */
+.menu-string {
+  background: var(--color-rule-2);
+  transition: background-color var(--motion-callout) var(--motion-ease);
+}
+.menu-envelope:hover .menu-string,
+.menu-envelope:focus-visible .menu-string,
+.menu-hang[data-tet] .menu-string {
+  background: var(--color-ink-2);
 }
 /* Tết (DESIGN.md "The menu"): both envelopes in color from the start, and the menu
    envelope's soft gold glow, the one seasonal exception to "no glows". */

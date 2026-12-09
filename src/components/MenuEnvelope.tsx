@@ -74,7 +74,7 @@ function Swing({ string, nudge, children }: { string: number; nudge: number; chi
       }}
       className="menu-swing block"
     >
-      <span aria-hidden="true" className="mx-auto block w-px bg-muted" style={{ height: string }} />
+      <span aria-hidden="true" className="menu-string mx-auto block w-px" style={{ height: string }} />
       {children}
     </span>
   );
@@ -91,9 +91,9 @@ export default function MenuEnvelope({ tet, onOpen }: { tet: boolean; onOpen: (f
     <div className="menu-hang fixed top-0 z-40 w-[76px]" data-tet={tet || undefined}>
       {tet && (
         // Tết only: a second envelope hangs lower, beside the menu one. Decoration.
-        <div aria-hidden="true" className="absolute right-full top-0 mr-1 w-8">
-          <Swing string={88} nudge={SWING.nudge * 0.8}>
-            <Image src="/performance/envelope-loc.webp" width={238} height={600} alt="" sizes="32px" className="h-auto w-8" />
+        <div aria-hidden="true" className="absolute right-full top-0 w-9">
+          <Swing string={120} nudge={SWING.nudge * 0.8}>
+            <Image src="/performance/envelope-loc.webp" width={238} height={600} alt="" sizes="36px" className="h-auto w-9" />
           </Swing>
         </div>
       )}
@@ -108,11 +108,13 @@ export default function MenuEnvelope({ tet, onOpen }: { tet: boolean; onOpen: (f
         className="menu-envelope group flex w-full cursor-pointer flex-col items-center"
       >
         <Swing string={40} nudge={SWING.nudge}>
-          <Image src="/performance/envelope.webp" width={238} height={600} alt="" sizes="44px" className="h-auto w-11" />
+          <Image src="/performance/envelope.webp" width={238} height={600} alt="" sizes="64px" className="h-auto w-16" />
         </Swing>
-        <span className="mt-1.5 whitespace-nowrap font-mono text-[0.6875rem] text-muted group-hover:text-ink">
-          {T.trigger}
-          {key && ` ${key}`}
+        {/* Two centred lines, 6px under the envelope. The shortcut line is reserved
+            (1lh) before it's filled in, so adding it after mount shifts nothing. */}
+        <span className="mt-1.5 flex flex-col items-center whitespace-nowrap font-mono text-[0.6875rem] leading-[1.4] text-muted group-hover:text-ink">
+          <span>{T.trigger}</span>
+          <span className="min-h-[1lh]">{key}</span>
         </span>
       </button>
     </div>
