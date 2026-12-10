@@ -171,12 +171,13 @@ Each rule fails the build unless it says "warning".
   - `source`: optional free text; empty counts as absent.
   - `lang`: optional language tag for a quote not in English (e.g. `vi`): a 2–3 letter code, optionally with a region. Missing means English.
   - No citation fields (book, page, URL) and no translation field: a translation goes in the note.
+- Only the fields shown above (`title`, `date`, `excerpt`, `quotes`, `note`; `text`, `source`, `lang` in a quote). Any other field, such as a typo like `sorce`, fails the build.
   - Over 240 characters: warning. The quote still shows in full in the Journal but never in the menu.
 - `note`: optional, one line, plain text (not Markdown); empty counts as absent. On a quote day it shows on the list row; on a post only under the quotes at the end of the post.
 - `excerpt`: posts only, required, plain text, one or two sentences. Over 200 characters: warning. Used on the list row, as the page description and in the RSS item.
-- Post slug (the filename): lowercase letters, digits and hyphens only, never date-shaped, so `/journal#2026-12-03` is always a quote day.
+- Post slug (the filename): lowercase letters, digits and hyphens only, never date-shaped, so `/journal#2026-12-03` is always a quote day, and never an id the site already uses (`main`, `contact` and the rest listed in `RESERVED_IDS`, `src/lib/journal.ts`), since a post's slug is its row's id on `/journal`.
 - Quote-day filename: must equal its `date`.
-- Post images: in `public/journal/<slug>/`, written `![alt](/journal/<slug>/name.webp)`. Empty alt text fails the build.
+- Post images: in `public/journal/<slug>/`, written `![alt](/journal/<slug>/name.webp)`. Empty alt text fails the build. Over 1000px on the long side: warning.
 - Reading time: computed, never typed. Body words ÷ 200, rounded up, minimum 1, posts only. Markdown syntax (link URLs, image tags, heading markers) isn't counted; words in code blocks are; the quotes aren't.
 
 ### Writing workflow

@@ -133,7 +133,7 @@ Two kinds of entry, both carrying the day's two quotes (fields and rules in CONT
   - Images: always in color (principle 2), lazy-loaded, ≤ 1000px on the long side.
   - External links get "↗" and open in the same tab.
 - **End:** 72px gap, then a centered section-label divider between two rules, "QUOTES FROM DEC 3, 2026" (the year is always included, so nothing depends on the build date). Both quotes centered, italic 24px `--ink`, each with its mono 12px `--muted` source under it, 28px apart. Then the note, when there is one, centered, Newsreader 16px `--muted`, not italic.
-- **Navigation:** 48px gap, a 1px `--rule`, then three slots. Left: "← Older" (mono 12px `--muted`) with the older post's title under it (Newsreader 17px `--ink`), the whole block one link. Center: "All entries" (mono 13px) → `/journal`. Right: "Newer →" with the newer post's title, right-aligned. Prev/next step through posts only, skipping quote days. At either end the missing side stays empty (no disabled link) and the other slots keep their places. On phones the three stack full width, each at least 44px tall: Newer, Older, All entries.
+- **Navigation:** 48px gap, a 1px `--rule`, then three slots. Left: "← Older" (mono 12px `--muted`) with the older post's title under it (Newsreader 17px `--ink`), the whole block one link. Center: "All entries" (mono 13px) → `/journal`. Right: "Newer →" with the newer post's title, right-aligned. Prev/next step through posts only, skipping quote days. At either end the missing side stays empty (no disabled link) and the other slots keep their places. On phones the three stack full width, each at least 44px tall, in the same order as on desktop: Older, All entries, Newer.
 - **Metadata** (same pattern as the case studies): title "`<post title>` — Dawson Do", description = the excerpt, OpenGraph title and description with `type: "article"` and `publishedTime` = the date. `/journal`: "Journal — Dawson Do", description = the intro. No per-post OG images.
 
 **Everywhere**
@@ -141,7 +141,7 @@ Two kinds of entry, both carrying the day's two quotes (fields and rules in CONT
 - The Journal adds nothing to the home page: it's reached through the nav, the menu (Pages, the top line, search).
 
 **Content pipeline**
-- `content/journal/*.mdx` (see CONTENT.md), compiled with `compileMDX({ options: { parseFrontmatter: true } })` from the existing next-mdx-remote — no new MDX packages. The loader never reads `content/journal/drafts/` (also gitignored). It fails the build on the rules in CONTENT.md and prints the warnings (quotes over 240 characters, excerpts over 200) in `npm run dev` and `npm run build`.
+- `content/journal/*.mdx` (see CONTENT.md), compiled with `compileMDX({ options: { parseFrontmatter: true } })` from the existing next-mdx-remote — no new MDX packages. The loader never reads `content/journal/drafts/` (also gitignored). It fails the build on the rules in CONTENT.md and prints the warnings (quotes over 240 characters, excerpts over 200, post images over 1000px on the long side) in `npm run dev` and `npm run build`.
 
 **At launch** (once `metadataBase` has the real domain, not before)
 - `/journal/feed.xml`: RSS 2.0, posts only, never quote days, no cap. Each item: title, link, `guid` = the post URL, `pubDate` = the date, description = the excerpt then the two quotes as plain text (format in CONTENT.md). Found only through `<link rel="alternate" type="application/rss+xml">` on `/journal` and on post pages; no visible RSS icon, no footer link.
