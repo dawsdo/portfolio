@@ -17,6 +17,7 @@ npm run build      # production build
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint (flat config, eslint-config-next)
 npm test           # node:test unit tests (src/**/*.test.mjs; Node strips TS types on import, so tested modules use relative imports, not @/)
+npm run quote      # create today's Journal quote day, content/journal/YYYY-MM-DD.mdx (refuses if today has an entry)
 pre-commit run --all-files   # gitleaks + hygiene + tsc + eslint
 ```
 
@@ -28,7 +29,18 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
 - `src/app/` — App Router routes: the single-page home, `/projects/[slug]` MDX case
   studies, and a custom 404 (`Terminal404`). `redirects()` in `next.config.ts` sends
   /about, /projects, /experience and /contact to home anchors, and /projects/drone to
-  /projects/collision-cv. `/journal` comes later.
+  /projects/collision-cv.
+- Journal (DESIGN.md + CONTENT.md "Journal"): `src/lib/journal.ts` is the loader. It
+  reads `content/journal/*.mdx` (never `drafts/`), parses frontmatter with
+  next-mdx-remote's `compileMDX`, fails the build on any broken rule and prints the
+  warnings. `parseEntries()` is pure and unit-tested (`journal.test.mjs`);
+  `loadJournal()` adds the filesystem (cached per build, re-read in dev). Routes:
+  `src/app/journal/page.tsx` (list; older months fold into `<details>`, and
+  `OpenHashTarget.tsx` opens the one a `#hash` points into) and
+  `src/app/journal/[slug]/page.tsx` (posts only; MDX components shared with case
+  studies via `src/components/mdx.tsx`). The root layout passes `menuJournal()` to the
+  menu: the top line quote and post titles for search. No folder or no entries is fine.
+  `scripts/quote.mjs` backs `npm run quote`.
 - `src/components/Menu.tsx` — the menu (DESIGN.md "The menu"), mounted once in
   `layout.tsx` so ⌘K / Ctrl+K works on every page. Native modal `<dialog>`
   (showModal gives the focus trap and Escape), placed below whichever trigger shows;

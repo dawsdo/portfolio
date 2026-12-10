@@ -290,12 +290,23 @@ body {
   animation: fade-up var(--motion-swap) var(--motion-ease);
 }
 
-/* No-JS phone nav (Nav.tsx): a <details> dropdown, without the default marker */
-.nav-fallback > summary {
+/* No-JS phone nav (Nav.tsx) and folded Journal months: <details> without the default
+   marker */
+.nav-fallback > summary,
+.journal-month > summary {
   list-style: none;
 }
-.nav-fallback > summary::-webkit-details-marker {
+.nav-fallback > summary::-webkit-details-marker,
+.journal-month > summary::-webkit-details-marker {
   display: none;
+}
+/* A folded month's chevron turns when it opens (switches without turning under
+   reduced motion, below). */
+.journal-chevron {
+  transition: transform var(--motion-chevron) var(--motion-ease);
+}
+.journal-month[open] .journal-chevron {
+  transform: rotate(180deg);
 }
 
 /* Reduced motion is gentler, not frozen: movement goes, opacity fades stay.
@@ -305,7 +316,8 @@ body {
   .letter-lift,
   .book-photo,
   .earned-color,
-  .callout {
+  .callout,
+  .journal-chevron {
     transition: none;
   }
   .letter-lift:hover,
@@ -475,9 +487,8 @@ html:has(.menu-panel[open]) {
 }
 
 /* ── Case study article (MDX, src/app/projects/[slug]/page.tsx) ─────────
-   Only what the case-study MDX uses, plus links (none yet; without this rule
-   Tailwind's preflight would make a future link look like plain text).
-   Sizes from DESIGN.md "Type": body 18px / 1.6, H2 34px 500. */
+   Shared with Journal posts (src/app/journal/[slug]/page.tsx), which add .journal-post.
+   Sizes from DESIGN.md "Type": body 18px / 1.6, H2 34px 500, H3 24px 500. */
 .case-study {
   color: var(--color-ink-2);
   line-height: 1.6;
@@ -499,9 +510,30 @@ html:has(.menu-panel[open]) {
 .case-study > :first-child {
   margin-top: 0;
 }
+.case-study > h3 {
+  margin-top: 2.25rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+.case-study > h3 + * {
+  margin-top: 0.75rem;
+}
+.case-study ul,
+.case-study ol {
+  padding-left: 1.25em;
+}
 .case-study ul {
   list-style: disc;
-  padding-left: 1.25em;
+}
+.case-study ol {
+  list-style: decimal;
+}
+.case-study blockquote {
+  border-left: 2px solid var(--color-rule);
+  padding-left: 1em;
+  font-style: italic;
 }
 .case-study li + li {
   margin-top: 0.5rem;
@@ -530,4 +562,34 @@ html:has(.menu-panel[open]) {
 }
 .case-study a:hover {
   text-decoration-color: var(--color-ink);
+}
+/* Code blocks: mono 14px on card, 1px rule, horizontal scroll, no highlighting. */
+.case-study pre {
+  overflow-x: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-card);
+  padding: 1rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+.case-study pre code {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+/* Post images are content, always in color (DESIGN.md principle 2). */
+.case-study img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+/* Journal post body (DESIGN.md "Journal"): 19px, line-height 1.7. */
+.journal-post {
+  font-size: 1.1875rem;
+  line-height: 1.7;
 }

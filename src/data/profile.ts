@@ -64,6 +64,8 @@ export const MENU = {
   pages: "Pages",
   projects: "Projects",
   actions: "Actions",
+  /** Search results only, when a post title matches. */
+  journal: "Journal",
   copyEmail: "Copy email",
   resume: "Open résumé",
   message: "Leave a message",
@@ -83,6 +85,25 @@ export const MENU = {
     sent: "Sent. Thank you!",
     failed: `Couldn't send that. Your message is still here: try again, or email ${EMAIL}.`,
   },
+} as const;
+
+/** The Journal's copy (CONTENT.md "Journal"); the rules live in src/lib/journal.ts. */
+export const JOURNAL = {
+  title: "Journal",
+  intro:
+    "Thoughts on building, school and life. Every entry carries the two quotes I'm holding onto that day.",
+  empty: "No entries yet.",
+  minRead: (minutes: number) => `${minutes} min read`,
+  read: "Read",
+  source: (source: string) => `— ${source}`,
+  back: "Journal",
+  quotesFrom: (dayYear: string) => `Quotes from ${dayYear}`,
+  older: "Older",
+  newer: "Newer",
+  all: "All entries",
+  /** The menu's top line link: "from Dec 3 →". */
+  from: (day: string) => `from ${day}`,
+  pageTitle: (title: string) => `${title} — Dawson Do`,
 } as const;
 
 /** Tết season top line: one wish, picked at random per page load. */

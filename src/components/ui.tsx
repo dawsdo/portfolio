@@ -1,5 +1,7 @@
 // Small shared pieces of the Paper & Ink home page.
 
+import type { ReactNode } from "react";
+
 /** One home section: single 880px column, 32px side padding, 88px bottom padding. */
 export const SECTION = "mx-auto max-w-[880px] px-8 pb-[88px]";
 
@@ -16,11 +18,14 @@ export function NewTabHint() {
 }
 
 /** "01 · Selected work ————" — mono label followed by a rule filling the row. */
-export function SectionLabel({ children }: { children: string }) {
+// `after` goes at the end of the row (the Journal's month chevron).
+export function SectionLabel({ children, after }: { children: string; after?: ReactNode }) {
   return (
     <h2 className="flex items-center gap-4 font-mono text-xs font-normal uppercase tracking-[0.08em] text-muted">
-      <span className="shrink-0">{children}</span>
+      {/* May wrap: a folded Journal month's label is long on phones. */}
+      <span className="min-w-0">{children}</span>
       <span aria-hidden="true" className="h-px flex-1 bg-rule" />
+      {after}
     </h2>
   );
 }

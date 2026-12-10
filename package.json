@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"src/**/*.test.mjs\""
+    "test": "node --test \"src/**/*.test.mjs\"",
+    "quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/quote.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",

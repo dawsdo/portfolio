@@ -1,6 +1,5 @@
 import fs from "fs";
 import path from "path";
-import { Children, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -9,6 +8,7 @@ import { CaseStudyNav } from "@/components/CaseStudyNav";
 import Footer from "@/components/Footer";
 import { PROJECT_SLUGS } from "@/data/projects";
 import { CHIP, NewTabHint, TEXT_LINK } from "@/components/ui";
+import { mdxComponents } from "@/components/mdx";
 
 type ProjectMeta = {
   slug: string;
@@ -55,29 +55,6 @@ function getMDXSource(slug: string): string | null {
     return null;
   }
 }
-
-// Typography for the MDX lives in globals.css (.case-study). The only component
-// overrides mark Dawson's "[placeholder: …]" notes in the placeholder style the home
-// page uses for missing facts (mono 13px, muted), so they read as notes, not prose.
-const PLACEHOLDER = /(\[placeholder[^\]]*\])/;
-const markPlaceholders = (children: ReactNode) =>
-  Children.map(children, (child) =>
-    typeof child === "string"
-      ? child.split(PLACEHOLDER).map((part, i) =>
-          i % 2 ? (
-            <span key={i} className="font-mono text-[0.8125rem] text-muted">
-              {part}
-            </span>
-          ) : (
-            part
-          ),
-        )
-      : child,
-  );
-const mdxComponents = {
-  p: ({ children }: { children?: ReactNode }) => <p>{markPlaceholders(children)}</p>,
-  li: ({ children }: { children?: ReactNode }) => <li>{markPlaceholders(children)}</li>,
-};
 
 type Props = {
   params: Promise<{ slug: string }>;

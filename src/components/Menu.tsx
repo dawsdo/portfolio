@@ -12,7 +12,8 @@ import {
   type SubmitEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { EMAIL, MENU as T, PAGES, RESUME_HREF, RESUME_LABEL, TET_DATES, TET_WISHES } from "@/data/profile";
+import { EMAIL, JOURNAL, MENU as T, PAGES, RESUME_HREF, RESUME_LABEL, TET_DATES, TET_WISHES } from "@/data/profile";
+import type { MenuJournal } from "@/lib/journal";
 import { PROJECTS } from "@/data/projects";
 import { FORMSPREE_URL } from "@/lib/formspree";
 import { onOpenMenu, visibleMenuTrigger } from "@/lib/menu";
@@ -38,6 +39,9 @@ const FIELDS: { name: FieldName; type?: string; autoComplete?: string; maxLength
 const ITEM =
   "flex min-h-11 w-full items-center rounded-[6px] px-3 text-left text-[1.0625rem] text-ink hover:bg-card-2";
 const GROUP = "px-3 pb-1 pt-2 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted";
+/** The panel's top line: the Tết wish or a Journal quote, centred over a bottom rule. */
+const TOP_LINE = "border-b border-rule px-5 py-3 text-center";
+const TOP_LINK = "inline-flex min-h-11 items-center underline decoration-rule-2 underline-offset-4 hover:text-ink";
 const INPUT =
   "mt-1 min-h-11 w-full rounded-[6px] border border-rule bg-paper px-3 py-2 text-base text-ink aria-[invalid=true]:border-ink";
 
@@ -63,8 +67,12 @@ const getTetWish = () => {
   return tetWish;
 };
 const noSubscribe = () => () => {};
+// Outside Tết the top line is one of the newest Journal entry's quotes, picked once
+// per page load in the browser, the same way as the wish (the server renders none).
+let pageRandom: number | undefined;
+const getPageRandom = () => (pageRandom ??= Math.random());
 
-export default function Menu() {
+export default function Menu({ journal }: { journal: MenuJournal }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listViewRef = useRef<HTMLDivElement>(null);
@@ -76,6 +84,9 @@ export default function Menu() {
   const uid = useId();
   // Server and hydration render no wish; the browser's answer follows straight after.
   const wish = useSyncExternalStore(noSubscribe, getTetWish, () => null);
+  const random = useSyncExternalStore(noSubscribe, getPageRandom, () => null);
+  const { topLine } = journal;
+  const quote = !wish && random !== null && topLine ? topLine.quotes[Math.floor(random * topLine.quotes.length)] : null;
 
   const [view, setView] = useState<"list" | "message">("list");
   const [query, setQuery] = useState("");
@@ -179,6 +190,8 @@ export default function Menu() {
   const pages = PAGES.filter((p) => show(p.label));
   const resumePage = show(RESUME_LABEL);
   const projects = PROJECTS.filter((p) => show(p.title));
+  // Journal posts appear only in search results, never in the unfiltered menu.
+  const posts = query.trim() ? journal.posts.filter((p) => show(p.title)) : [];
   const actions = { copy: show(T.copyEmail), resume: show(T.resume), message: show(T.message) };
   const anyAction = actions.copy || actions.resume || actions.message;
 
@@ -243,9 +256,22 @@ export default function Menu() {
         className="menu-panel fixed inset-auto m-0 overflow-y-auto rounded-[6px] border border-rule bg-card p-0 text-ink shadow-float backdrop:bg-ink/15"
       >
         {wish && (
-          <p lang="vi" className="border-b border-rule px-5 py-3 text-center text-[1.0625rem] italic text-ink-2">
+          <p lang="vi" className={`${TOP_LINE} text-[1.0625rem] italic text-ink-2`}>
             {wish}
           </p>
+        )}
+        {quote && topLine && (
+          <div className={TOP_LINE}>
+            <p lang={quote.lang} className="text-[0.9375rem] italic text-ink-2">
+              {quote.text}
+            </p>
+            <p className="font-mono text-[0.6875rem] text-muted">
+              {quote.source && `${JOURNAL.source(quote.source)} · `}
+              <Link href={topLine.href} onClick={go} className={TOP_LINK}>
+                {JOURNAL.from(topLine.day)}&nbsp;<span aria-hidden="true">→</span>
+              </Link>
+            </p>
+          </div>
         )}
         <div ref={listViewRef} hidden={view !== "list"}>
           <label htmlFor={`${uid}-q`} className="sr-only">
@@ -306,6 +332,20 @@ export default function Menu() {
                 </ul>
               </>
             )}
+            {posts.length > 0 && (
+              <>
+                <p id={`${uid}-j`} className={GROUP}>{T.journal}</p>
+                <ul aria-labelledby={`${uid}-j`}>
+                  {posts.map((p) => (
+                    <li key={p.slug}>
+                      <Link href={`/journal/${p.slug}`} onClick={go} className={ITEM}>
+                        {p.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             {anyAction && (
               <>
                 <p id={`${uid}-a`} className={GROUP}>{T.actions}</p>
@@ -335,7 +375,7 @@ export default function Menu() {
                 </ul>
               </>
             )}
-            {!pages.length && !resumePage && !projects.length && !anyAction && <p className="px-3 py-2 font-mono text-xs text-muted">{T.noMatches}</p>}
+            {!pages.length && !resumePage && !projects.length && !posts.length && !anyAction && <p className="px-3 py-2 font-mono text-xs text-muted">{T.noMatches}</p>}
           </div>
         </div>
 

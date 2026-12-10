@@ -42,6 +42,8 @@ export const DURATION = {
   /** Menu panel: fade in, then a slightly quicker fade out. */
   popupIn: 0.2,
   popupOut: 0.15,
+  /** A folded Journal month's chevron turning. */
+  chevron: 0.25,
 } as const;
 
 /**
@@ -55,6 +57,7 @@ export const motionCssVars = {
   "--motion-callout": `${DURATION.calloutLift}s`,
   "--motion-popup-in": `${DURATION.popupIn}s`,
   "--motion-popup-out": `${DURATION.popupOut}s`,
+  "--motion-chevron": `${DURATION.chevron}s`,
   "--motion-watch": `${DURATION.lionWatch}s`,
   "--motion-bite": `${DURATION.lionBite}s`,
   "--drum-beat": `${DRUM_BEAT}s`,
