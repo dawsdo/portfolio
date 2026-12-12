@@ -1,4 +1,4 @@
-// `npm run quote` (CONTENT.md "Writing workflow"): creates today's quote day,
+// `npm run quote` (CONTENT.md "Writing workflow"): creates today's entry,
 // content/journal/YYYY-MM-DD.mdx, using this machine's local date. Refuses if any
 // entry already has today's date.
 
@@ -23,6 +23,7 @@ for (const name of fs.readdirSync(JOURNAL_DIR).filter((n) => n.endsWith(".mdx"))
 const file = path.join(JOURNAL_DIR, `${today}.mdx`);
 const template = `---
 date: ${today}
+title:
 quotes:
   - text: ""
     source:
@@ -30,6 +31,8 @@ quotes:
     source:
 note:
 ---
+
+
 `;
 fs.writeFileSync(file, template, { flag: "wx" });
 console.log(`Created ${path.relative(process.cwd(), file)}`);

@@ -308,6 +308,13 @@ body {
 .journal-month[open] .journal-chevron {
   transform: rotate(180deg);
 }
+/* "Read →" hover preview (ReadPreview.tsx): fades in, closes at once (visibility
+   flips immediately on the way out). No fade under reduced motion, below. */
+.journal-preview {
+  transition:
+    opacity var(--motion-popup-in) var(--motion-ease),
+    visibility 0s;
+}
 
 /* Reduced motion is gentler, not frozen: movement goes, opacity fades stay.
    (The photo book's crossfade is handled in PhotoBook.tsx.) */
@@ -317,7 +324,8 @@ body {
   .book-photo,
   .earned-color,
   .callout,
-  .journal-chevron {
+  .journal-chevron,
+  .journal-preview {
     transition: none;
   }
   .letter-lift:hover,
@@ -487,7 +495,7 @@ html:has(.menu-panel[open]) {
 }
 
 /* ── Case study article (MDX, src/app/projects/[slug]/page.tsx) ─────────
-   Shared with Journal posts (src/app/journal/[slug]/page.tsx), which add .journal-post.
+   Shared with Journal entries (src/app/journal/[date]/page.tsx), which add .journal-post.
    Sizes from DESIGN.md "Type": body 18px / 1.6, H2 34px 500, H3 24px 500. */
 .case-study {
   color: var(--color-ink-2);
@@ -588,8 +596,28 @@ html:has(.menu-panel[open]) {
   border-radius: 6px;
 }
 
-/* Journal post body (DESIGN.md "Journal"): 19px, line-height 1.7. */
+/* Journal entry body (DESIGN.md "Journal"): 19px, line-height 1.7. */
 .journal-post {
   font-size: 1.1875rem;
   line-height: 1.7;
+}
+/* Heading anchors (mdx.tsx): a muted "#" after the heading, shown on hover. */
+.journal-post .heading-anchor {
+  margin-left: 0.3em;
+  color: var(--color-muted);
+  text-decoration: none;
+  opacity: 0;
+}
+.journal-post :is(h2, h3):hover .heading-anchor {
+  opacity: 1;
+}
+
+/* Journal row excerpt (DESIGN.md "Journal"): at most 4 lines, the 4th fading into the
+   paper. The fade is measured from the top, so a shorter excerpt never fades. */
+.journal-excerpt {
+  --line: 1.6em;
+  line-height: var(--line);
+  max-height: calc(4 * var(--line));
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 calc(3 * var(--line)), transparent calc(4 * var(--line)));
 }

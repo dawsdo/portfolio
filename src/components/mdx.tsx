@@ -1,6 +1,6 @@
 import { Children, type ComponentProps, type ReactNode } from "react";
 
-// MDX component overrides shared by case studies and Journal posts. Typography lives
+// MDX component overrides shared by case studies and Journal entries. Typography lives
 // in globals.css (.case-study). Dawson's "[placeholder: …]" notes get the placeholder
 // style the home page uses for missing facts (mono 13px, muted), so they read as
 // notes, not prose.
@@ -25,9 +25,33 @@ export const mdxComponents = {
   li: ({ children }: { children?: ReactNode }) => <li>{markPlaceholders(children)}</li>,
 };
 
-/** Journal posts add: "↗" on external links (same tab), lazy images (DESIGN.md "Journal"). */
+/**
+ * A heading with its id (remarkHeadingIds) and a "#" link to it that shows on hover.
+ * The "#" is a mouse convenience, so it's hidden from screen readers and skipped by
+ * Tab; "On this day" is the keyboard-reachable way to the same anchors.
+ */
+const anchored = (Tag: "h2" | "h3") =>
+  function Heading({ id, children }: ComponentProps<"h2">) {
+    return (
+      <Tag id={id}>
+        {children}
+        {id && (
+          <a href={`#${id}`} className="heading-anchor" aria-hidden="true" tabIndex={-1}>
+            #
+          </a>
+        )}
+      </Tag>
+    );
+  };
+
+/**
+ * Journal entries add: heading anchors, "↗" on external links (same tab), lazy images
+ * (DESIGN.md "Journal").
+ */
 export const postComponents = {
   ...mdxComponents,
+  h2: anchored("h2"),
+  h3: anchored("h3"),
   a: ({ href = "", children }: ComponentProps<"a">) => (
     <a href={href}>
       {children}

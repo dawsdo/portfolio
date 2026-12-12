@@ -190,8 +190,8 @@ export default function Menu({ journal }: { journal: MenuJournal }) {
   const pages = PAGES.filter((p) => show(p.label));
   const resumePage = show(RESUME_LABEL);
   const projects = PROJECTS.filter((p) => show(p.title));
-  // Journal posts appear only in search results, never in the unfiltered menu.
-  const posts = query.trim() ? journal.posts.filter((p) => show(p.title)) : [];
+  // Journal days appear only in search results, never in the unfiltered menu.
+  const days = query.trim() ? journal.days.filter((d) => show(d.title)) : [];
   const actions = { copy: show(T.copyEmail), resume: show(T.resume), message: show(T.message) };
   const anyAction = actions.copy || actions.resume || actions.message;
 
@@ -332,14 +332,14 @@ export default function Menu({ journal }: { journal: MenuJournal }) {
                 </ul>
               </>
             )}
-            {posts.length > 0 && (
+            {days.length > 0 && (
               <>
                 <p id={`${uid}-j`} className={GROUP}>{T.journal}</p>
                 <ul aria-labelledby={`${uid}-j`}>
-                  {posts.map((p) => (
-                    <li key={p.slug}>
-                      <Link href={`/journal/${p.slug}`} onClick={go} className={ITEM}>
-                        {p.title}
+                  {days.map((d) => (
+                    <li key={d.date}>
+                      <Link href={`/journal/${d.date}`} onClick={go} className={ITEM}>
+                        {d.title}
                       </Link>
                     </li>
                   ))}
@@ -375,7 +375,7 @@ export default function Menu({ journal }: { journal: MenuJournal }) {
                 </ul>
               </>
             )}
-            {!pages.length && !resumePage && !projects.length && !posts.length && !anyAction && <p className="px-3 py-2 font-mono text-xs text-muted">{T.noMatches}</p>}
+            {!pages.length && !resumePage && !projects.length && !days.length && !anyAction && <p className="px-3 py-2 font-mono text-xs text-muted">{T.noMatches}</p>}
           </div>
         </div>
 

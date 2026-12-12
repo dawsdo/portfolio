@@ -2,7 +2,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { imageSize, menuTopLine, monthSummary, parseEntries, readDate, RESERVED_IDS } from "./journal.ts";
+import {
+  cutAtWord,
+  EXCERPT_CHARS,
+  imageSize,
+  menuTopLine,
+  onThisDay,
+  monthSummary,
+  parseEntries,
+  PREVIEW_WORDS,
+  readDate,
+  RESERVED_IDS,
+  slugify,
+} from "./journal.ts";
 
 // Builds an .mdx source from frontmatter lines and an optional body.
 const mdx = (frontmatter, body = "") => `---\n${frontmatter.trim()}\n---\n${body}`;
@@ -12,10 +24,15 @@ quotes:
     source: Seneca
   - text: "Second quote"
     source:`;
-const day = (date, extra = "") => ({ name: `${date}.mdx`, source: mdx(`date: ${date}\n${QUOTES}\n${extra}`) });
-const post = (slug, date, body = "Hello there.", extra = "") => ({
-  name: `${slug}.mdx`,
-  source: mdx(`title: A post\ndate: ${date}\nexcerpt: One line.\n${QUOTES}\n${extra}`, body),
+// One entry, content/journal/<date>.mdx; `body` is the writing under the frontmatter.
+const day = (date, body = "", extra = "") => ({
+  name: `${date}.mdx`,
+  source: mdx(`date: ${date}\ntitle: A day\n${QUOTES}\n${extra}`, body),
+});
+// An entry from raw frontmatter (a title is added unless the lines set one).
+const raw = (date, frontmatter, body = "") => ({
+  name: `${date}.mdx`,
+  source: mdx(`date: ${date}\n${/^title:/m.test(frontmatter) ? "" : "title: T\n"}${frontmatter}`, body),
 });
 // Image headers, just enough for imageSize(). `png` stands in for public/ files.
 const bytes = (n, write) => {
@@ -33,43 +50,89 @@ const smallImage = () => png(800, 600);
 const parse = (...files) => parseEntries(files, smallImage);
 const fails = (files, pattern) => assert.rejects(parseEntries(files, smallImage), pattern);
 
-test("kinds: a title makes a post, no title a quote day", async () => {
-  const { entries } = await parse(day("2026-12-02"), post("hello", "2026-12-03"));
-  assert.deepEqual(
-    entries.map((e) => e.kind),
-    ["post", "quote-day"], // newest first
-  );
-  assert.equal(entries[0].slug, "hello");
-});
-
-test("kinds: anything in between fails", async () => {
-  await fails([post("no-body", "2026-12-03", "")], /needs a body/);
-  await fails([{ name: "x.mdx", source: mdx(`title: T\ndate: 2026-12-03\n${QUOTES}`, "Body.") }], /needs an excerpt/);
-  await fails([{ name: "2026-12-03.mdx", source: mdx(`date: 2026-12-03\n${QUOTES}`, "A body.") }], /can't have a body/);
-  await fails([day("2026-12-03", "excerpt: Nope.")], /can't have an excerpt/);
-});
-
 test("exactly two quotes, each with text", async () => {
-  await fails([{ name: "2026-12-03.mdx", source: mdx("date: 2026-12-03\nquotes:\n  - text: One") }], /exactly two/);
-  await fails(
-    [{ name: "2026-12-03.mdx", source: mdx('date: 2026-12-03\nquotes:\n  - text: One\n  - text: "  "') }],
-    /quote 2: text is empty/,
+  await fails([raw("2026-12-03", "quotes:\n  - text: One")], /exactly two/);
+  await fails([raw("2026-12-03", 'quotes:\n  - text: One\n  - text: "  "')], /quote 2: text is empty/);
+});
+
+test("title is required and non-empty", async () => {
+  await fails([raw("2026-12-03", QUOTES.replace("quotes:", "title:\nquotes:"))], /title is required/);
+  await fails([raw("2026-12-03", `title: "  "${QUOTES}`)], /title is required/);
+  await fails([raw("2026-12-03", `title: [a, b]${QUOTES}`)], /title must be text/);
+  assert.equal((await parse(day("2026-12-03"))).entries[0].title, "A day");
+});
+
+test("the filename is the entry's date", async () => {
+  await fails([{ name: "2026-12-04.mdx", source: day("2026-12-03").source }], /filename must be the entry's date \(2026-12-03\.mdx\)/);
+  await fails([{ name: "hello.mdx", source: day("2026-12-03").source }], /filename must be the entry's date/);
+});
+
+test("a day with no body has no excerpt, preview, reading time or topics", async () => {
+  const [e] = (await parse(day("2026-12-03"))).entries;
+  assert.equal(e.body, "");
+  assert.equal(e.excerpt, "");
+  assert.equal(e.preview, "");
+  assert.ok(!("readingTime" in e));
+  assert.deepEqual(e.topics, []);
+});
+
+test("excerpt and preview: body paragraphs only, as plain text", async () => {
+  const body = [
+    "## A heading",
+    "First *paragraph* with a [link](https://example.com/url) and `code`.",
+    "- a list item",
+    "> a blockquote",
+    "Second\nparagraph.",
+  ].join("\n\n");
+  const [e] = (await parse(day("2026-12-03", body))).entries;
+  const text = "First paragraph with a link and code. Second paragraph.";
+  assert.equal(e.excerpt, text);
+  assert.equal(e.preview, text);
+});
+
+test("excerpt cuts at a word boundary, never mid-word; preview takes the first 120 words", async () => {
+  const words = Array.from({ length: 200 }, (_, i) => `word${i}`);
+  const [e] = (await parse(day("2026-12-03", words.join(" ")))).entries;
+  assert.ok([...e.excerpt].length <= EXCERPT_CHARS);
+  assert.ok(e.excerpt.length > EXCERPT_CHARS - 10, "fills the budget");
+  assert.ok(words.join(" ").startsWith(`${e.excerpt} `), "ends on a whole word");
+  assert.equal(e.preview, words.slice(0, PREVIEW_WORDS).join(" "));
+
+  assert.equal(cutAtWord("one two three", 7), "one two"); // the cut lands on a space
+  assert.equal(cutAtWord("one two three", 9), "one two"); // mid-word: back to the space
+  assert.equal(cutAtWord("short", 9), "short");
+  assert.equal(cutAtWord("unbreakable rest", 4), "unbreakable"); // one long word stays whole
+  assert.equal(cutAtWord("Một hai ba", 7), "Một hai"); // characters, not UTF-16 units
+});
+
+test("topics: ## headings get unique ids that skip the site's ids; ### aren't topics", async () => {
+  const body = ["## Đi chợ: notes & ideas", "Text.", "### A detail", "## Contact", "## Đi chợ: notes & ideas", "## On this day"].join(
+    "\n\n",
   );
+  const [e] = (await parse(day("2026-12-03", body))).entries;
+  assert.deepEqual(e.topics, [
+    { id: "di-cho-notes-ideas", text: "Đi chợ: notes & ideas" },
+    { id: "contact-2", text: "Contact" },
+    { id: "di-cho-notes-ideas-2", text: "Đi chợ: notes & ideas" },
+    { id: "on-this-day-2", text: "On this day" },
+  ]);
+  assert.equal(slugify("!!!"), "section");
 });
 
-test("one entry per date: a duplicate fails, naming both files", async () => {
-  await fails([day("2026-12-03"), post("same-day", "2026-12-03")], /2026-12-03\.mdx and same-day\.mdx: two entries/);
-});
-
-test("a quote day's filename must equal its date", async () => {
-  await fails([{ name: "2026-12-04.mdx", source: day("2026-12-03").source }], /filename must be its date/);
-});
-
-test("post slugs: lowercase letters, digits, hyphens; never date-shaped", async () => {
-  await parse(post("why-2-lions", "2026-12-03"));
-  await fails([post("Hello", "2026-12-03")], /lowercase letters, digits and hyphens/);
-  await fails([post("hello_world", "2026-12-03")], /lowercase letters, digits and hyphens/);
-  await fails([post("2026-12-01", "2026-12-03")], /can't be date-shaped/);
+test("\"On this day\" lists the ## headings from 3 up, none under 3", async () => {
+  const topicsFor = async (n) => {
+    const body = Array.from({ length: n }, (_, i) => `## Topic ${i + 1}\n\nText.`).join("\n\n");
+    return onThisDay((await parse(day("2026-12-03", body))).entries[0]);
+  };
+  assert.deepEqual(await topicsFor(0), []);
+  assert.deepEqual(await topicsFor(2), []);
+  assert.deepEqual(
+    (await topicsFor(3)).map((t) => t.id),
+    ["topic-1", "topic-2", "topic-3"],
+  );
+  // ### headings don't count toward the 3.
+  const mixed = "## One\n\n### Sub a\n\n### Sub b\n\n## Two";
+  assert.deepEqual(onThisDay((await parse(day("2026-12-03", mixed))).entries[0]), []);
 });
 
 test("dates are real YYYY-MM-DD dates, read in UTC", () => {
@@ -89,36 +152,31 @@ test("dates are real YYYY-MM-DD dates, read in UTC", () => {
 });
 
 test("dates show as typed, whatever the build machine's time zone", async () => {
-  const { entries } = await parse(post("hello", "2026-12-01"));
+  const { entries } = await parse(day("2026-12-01"));
   assert.equal(entries[0].date, "2026-12-01");
   assert.equal(menuTopLine(entries).day, "Dec 1");
   await fails([day("2026-13-01")], /real YYYY-MM-DD date/);
 });
 
 test("an empty source or note counts as absent", async () => {
-  const { entries } = await parse(day("2026-12-03", 'note: "   "'));
+  const { entries } = await parse(day("2026-12-03", "", 'note: "   "'));
   const [first, second] = entries[0].quotes;
   assert.equal(first.source, "Seneca");
   assert.ok(!("source" in second));
   assert.ok(!("note" in entries[0]));
-  const withNote = await parse(day("2026-12-03", "note: Why today."));
+  const withNote = await parse(day("2026-12-03", "", "note: Why today."));
   assert.equal(withNote.entries[0].note, "Why today.");
 });
 
 test("quote lang must look like a language tag", async () => {
-  const ok = mdx("date: 2026-12-03\nquotes:\n  - text: Một\n    lang: vi\n  - text: Two\n    lang: vi-VN");
-  const { entries } = await parse({ name: "2026-12-03.mdx", source: ok });
+  const { entries } = await parse(raw("2026-12-03", "quotes:\n  - text: Một\n    lang: vi\n  - text: Two\n    lang: vi-VN"));
   assert.equal(entries[0].quotes[0].lang, "vi");
-  const bad = mdx("date: 2026-12-03\nquotes:\n  - text: One\n    lang: vietnamese\n  - text: Two");
-  await fails([{ name: "2026-12-03.mdx", source: bad }], /isn't a language tag/);
+  await fails([raw("2026-12-03", "quotes:\n  - text: One\n    lang: vietnamese\n  - text: Two")], /isn't a language tag/);
 });
 
 test("menu top line: quotes of 240 characters or fewer, from the newest entry", async () => {
   const quote = (text) => `  - text: "${text}"`;
-  const entry = (date, a, b) => ({
-    name: `${date}.mdx`,
-    source: mdx(`date: ${date}\nquotes:\n${quote(a)}\n${quote(b)}`),
-  });
+  const entry = (date, a, b) => raw(date, `quotes:\n${quote(a)}\n${quote(b)}`);
   const at240 = "a".repeat(240);
   const over = "b".repeat(241);
 
@@ -127,27 +185,18 @@ test("menu top line: quotes of 240 characters or fewer, from the newest entry", 
     menuTopLine(one.entries).quotes.map((q) => q.text),
     [at240],
   );
-  assert.equal(menuTopLine(one.entries).href, "/journal#2026-12-03");
+  assert.equal(menuTopLine(one.entries).href, "/journal/2026-12-03");
   assert.match(one.warnings.join("\n"), /2026-12-03\.mdx: quote 1 is over 240 characters/);
 
   const both = await parse(entry("2026-12-03", over, over));
   assert.equal(menuTopLine(both.entries), null);
   assert.equal(menuTopLine([]), null);
-
-  const newestPost = await parse(post("hello", "2026-12-04"), day("2026-12-03"));
-  assert.equal(menuTopLine(newestPost.entries).href, "/journal/hello");
-  assert.equal(menuTopLine(newestPost.entries).quotes.length, 2);
-});
-
-test("excerpts over 200 characters only warn", async () => {
-  const long = { name: "x.mdx", source: mdx(`title: T\ndate: 2026-12-03\nexcerpt: ${"e".repeat(201)}\n${QUOTES}`, "Body.") };
-  const { warnings } = await parse(long);
-  assert.match(warnings.join("\n"), /x\.mdx: excerpt is over 200 characters/);
+  assert.equal(menuTopLine((await parse(day("2026-12-04"), day("2026-12-03"))).entries).quotes.length, 2);
 });
 
 test("reading time: body words ÷ 200, rounded up, minimum 1", async () => {
   const words = (n) => Array.from({ length: n }, (_, i) => `w${i}`).join(" ");
-  const time = async (body) => (await parse(post("p", "2026-12-03", body))).entries[0].readingTime;
+  const time = async (body) => (await parse(day("2026-12-03", body))).entries[0].readingTime;
   assert.equal(await time("Short."), 1);
   assert.equal(await time(words(200)), 1);
   assert.equal(await time(words(201)), 2);
@@ -155,7 +204,7 @@ test("reading time: body words ÷ 200, rounded up, minimum 1", async () => {
   const syntax = [
     `## ${words(50)}`,
     `[${words(50)}](https://example.com/many/words/here)`,
-    "![a very long alt text that would add many words](/journal/p/x.webp)",
+    "![a very long alt text that would add many words](/journal/2026-12-03/x.webp)",
     "```",
     words(101),
     "```",
@@ -164,21 +213,21 @@ test("reading time: body words ÷ 200, rounded up, minimum 1", async () => {
   assert.equal(await time(syntax.replace(words(101), words(100))), 1); // 200 words
 });
 
-test("post images need alt text and live in /journal/<slug>/", async () => {
-  await parse(post("p", "2026-12-03", "![A lion](/journal/p/lion.webp)"));
-  await fails([post("p", "2026-12-03", "![](/journal/p/lion.webp)")], /needs alt text/);
-  await fails([post("p", "2026-12-03", "![A lion](/lion.webp)")], /must live in \/journal\/p\//);
-  await fails([post("p", "2026-12-03", "![A lion](/journal/p/../../x.webp)")], /must live in \/journal\/p\//);
-  await assert.rejects(
-    parseEntries([post("p", "2026-12-03", "![A lion](/journal/p/gone.webp)")], () => null),
-    /isn't in public/,
-  );
+test("entry images need alt text and live in /journal/<date>/", async () => {
+  const D = "2026-12-03";
+  await parse(day(D, `![A lion](/journal/${D}/lion.webp)`));
+  await fails([day(D, `![](/journal/${D}/lion.webp)`)], /needs alt text/);
+  await fails([day(D, "![A lion](/lion.webp)")], /must live in \/journal\/2026-12-03\//);
+  await fails([day(D, `![A lion](/journal/${D}/../../x.webp)`)], /must live in \/journal\/2026-12-03\//);
+  await assert.rejects(parseEntries([day(D, `![A lion](/journal/${D}/gone.webp)`)], () => null), /isn't in public/);
 });
 
-test("post images over 1000px on the long side only warn", async () => {
-  const withImage = (image) =>
-    parseEntries([post("p", "2026-12-03", "![A lion](/journal/p/lion.png)")], () => image);
-  assert.match((await withImage(png(800, 1200))).warnings.join(), /p\.mdx: image \/journal\/p\/lion\.png is 800×1200/);
+test("entry images over 1000px on the long side only warn", async () => {
+  const withImage = (image) => parseEntries([day("2026-12-03", "![A lion](/journal/2026-12-03/lion.png)")], () => image);
+  assert.match(
+    (await withImage(png(800, 1200))).warnings.join(),
+    /2026-12-03\.mdx: image \/journal\/2026-12-03\/lion\.png is 800×1200/,
+  );
   assert.deepEqual((await withImage(png(1000, 1000))).warnings, []);
   assert.match((await withImage(new Uint8Array(8))).warnings.join(), /couldn't read the size/);
 });
@@ -214,14 +263,9 @@ test("imageSize reads PNG, GIF, WebP (VP8X, VP8L, VP8) and JPEG headers", () => 
 });
 
 test("unknown frontmatter fields fail, including inside a quote", async () => {
-  await fails([day("2026-12-03", "sorce: Seneca")], /2026-12-03\.mdx: unknown field "sorce"/);
-  const typo = mdx("date: 2026-12-03\nquotes:\n  - text: One\n    sorce: Seneca\n  - text: Two");
-  await fails([{ name: "2026-12-03.mdx", source: typo }], /quote 1: unknown field "sorce"/);
-});
-
-test("a post can't take a slug the site already uses as an element id", async () => {
-  await fails([post("main", "2026-12-03")], /can't be named "main"/);
-  await fails([post("contact", "2026-12-03")], /can't be named "contact"/);
+  await fails([day("2026-12-03", "", "sorce: Seneca")], /2026-12-03\.mdx: unknown field "sorce"/);
+  await fails([day("2026-12-03", "", "excerpt: Now computed.")], /unknown field "excerpt"/);
+  await fails([raw("2026-12-03", "quotes:\n  - text: One\n    sorce: Seneca\n  - text: Two")], /quote 1: unknown field "sorce"/);
 });
 
 test("RESERVED_IDS lists every id=\"…\" literal in src/", () => {
@@ -234,15 +278,14 @@ test("RESERVED_IDS lists every id=\"…\" literal in src/", () => {
   for (const id of ids) assert.ok(RESERVED_IDS.includes(id), `add "${id}" to RESERVED_IDS in journal.ts`);
 });
 
-test("folded month label pluralizes and leaves out zero counts", async () => {
-  const { entries } = await parse(post("p", "2026-11-20"), day("2026-11-02"), day("2026-11-01"));
-  assert.equal(monthSummary("2026-11", entries), "November 2026 · 1 post · 2 quote days");
-  assert.equal(monthSummary("2026-11", entries.slice(1)), "November 2026 · 2 quote days");
+test("folded month label counts entries", async () => {
+  const { entries } = await parse(day("2026-11-20"), day("2026-11-02"));
+  assert.equal(monthSummary("2026-11", entries), "November 2026 · 2 entries");
+  assert.equal(monthSummary("2026-11", entries.slice(1)), "November 2026 · 1 entry");
 });
 
 test("only a line that is exactly --- closes the frontmatter", async () => {
-  const source = mdx(`date: 2026-12-03\nquotes:\n  - text: One\n    source: Foo---\n  - text: Two`);
-  const { entries } = await parse({ name: "2026-12-03.mdx", source });
+  const { entries } = await parse(raw("2026-12-03", "quotes:\n  - text: One\n    source: Foo---\n  - text: Two"));
   assert.equal(entries[0].quotes[0].source, "Foo---");
 });
 

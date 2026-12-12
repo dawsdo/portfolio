@@ -3,47 +3,30 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import { JournalQuote } from "@/components/JournalQuote";
 import OpenHashTarget from "@/components/OpenHashTarget";
-import { SECTION, SectionLabel, TEXT_LINK } from "@/components/ui";
+import { ReadPreview } from "@/components/ReadPreview";
+import { SECTION, SectionLabel } from "@/components/ui";
 import { JOURNAL } from "@/data/profile";
-import { formatDay, formatMonth, loadJournal, monthSummary, type Entry, type Post, type QuoteDay } from "@/lib/journal";
+import { formatDay, formatMonth, loadJournal, monthSummary, type Entry } from "@/lib/journal";
 
 export const metadata: Metadata = {
   title: JOURNAL.pageTitle(JOURNAL.title),
   description: JOURNAL.intro,
 };
 
-const DATE_COL = "font-mono text-xs text-muted";
 const SOURCE = "mt-0.5 font-mono text-[0.6875rem] text-muted";
 
 // DESIGN.md "Journal": every entry newest first, one 96px date column then the
-// content; on phones the date stacks above it.
-function QuoteDayRow({ entry }: { entry: QuoteDay }) {
+// content; on phones the date stacks above it. A day with no writing shows no
+// excerpt and no "Read →".
+function Row({ entry }: { entry: Entry }) {
+  const href = `/journal/${entry.date}`;
   return (
-    <li id={entry.date} className="py-3 sm:grid sm:grid-cols-[96px_minmax(0,1fr)]">
-      <time dateTime={entry.date} className={`block ${DATE_COL}`}>
-        {formatDay(entry.date)}
-      </time>
-      <div className="mt-1 sm:mt-0">
-        <div className="space-y-1.5">
-          {entry.quotes.map((q, i) => (
-            <JournalQuote key={i} quote={q} className="text-base italic text-ink-2" sourceClassName={SOURCE} />
-          ))}
-        </div>
-        {entry.note && <p className="mt-2 text-[0.9375rem] text-muted">{entry.note}</p>}
-      </div>
-    </li>
-  );
-}
-
-function PostRow({ entry }: { entry: Post }) {
-  const href = `/journal/${entry.slug}`;
-  return (
-    <li id={entry.slug} className="py-7 sm:grid sm:grid-cols-[96px_minmax(0,1fr)]">
-      <p className={DATE_COL}>
+    <li id={entry.date} className="py-7 sm:grid sm:grid-cols-[96px_minmax(0,1fr)]">
+      <p className="font-mono text-xs text-muted">
         <time dateTime={entry.date} className="block">
           {formatDay(entry.date)}
         </time>
-        {JOURNAL.minRead(entry.readingTime)}
+        {entry.readingTime && JOURNAL.minRead(entry.readingTime)}
       </p>
       <div className="mt-2 sm:mt-0">
         <h3 className="text-[1.75rem] font-medium leading-tight text-ink">
@@ -51,17 +34,17 @@ function PostRow({ entry }: { entry: Post }) {
             {entry.title}
           </Link>
         </h3>
-        <p className="mt-2 text-[1.0625rem] text-ink-2">{entry.excerpt}</p>
-        <div className="mt-4 space-y-1.5">
+        <div className="mt-3 space-y-1.5">
           {entry.quotes.map((q, i) => (
             <JournalQuote key={i} quote={q} className="text-[0.9375rem] italic text-muted" sourceClassName={SOURCE} />
           ))}
         </div>
-        <Link href={href} className={`mt-2 ${TEXT_LINK}`}>
-          {JOURNAL.read}
-          <span className="sr-only">: {entry.title}</span>
-          <span aria-hidden="true">&nbsp;→</span>
-        </Link>
+        {entry.excerpt && <p className="journal-excerpt mt-4 text-[1.0625rem] text-ink-2">{entry.excerpt}</p>}
+        {entry.body && (
+          <div>
+            <ReadPreview href={href} title={entry.title} preview={entry.preview} />
+          </div>
+        )}
       </div>
     </li>
   );
@@ -70,9 +53,9 @@ function PostRow({ entry }: { entry: Post }) {
 function Rows({ entries }: { entries: Entry[] }) {
   return (
     <ul className="mt-2 divide-y divide-rule">
-      {entries.map((e) =>
-        e.kind === "post" ? <PostRow key={e.slug} entry={e} /> : <QuoteDayRow key={e.date} entry={e} />,
-      )}
+      {entries.map((e) => (
+        <Row key={e.date} entry={e} />
+      ))}
     </ul>
   );
 }

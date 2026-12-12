@@ -1,7 +1,7 @@
 // The Journal's loader (DESIGN.md "Journal", CONTENT.md "Journal"). Reads
 // content/journal/*.mdx (never drafts/), parses each file's frontmatter with
 // next-mdx-remote's compileMDX, and fails the build on any broken rule, listing every
-// problem at once. Warnings (long quotes, long excerpts) are printed instead.
+// problem at once. Warnings (long quotes, big images) are printed instead.
 // parseEntries() is pure over in-memory files, so the rules are unit-tested
 // (journal.test.mjs); loadJournal() adds the filesystem. Server-only: client code
 // imports types from here, never values.
@@ -13,41 +13,52 @@ import { compileMDX } from "next-mdx-remote/rsc";
 export const JOURNAL_DIR = path.join(process.cwd(), "content", "journal");
 /** Longer quotes still show in the Journal, never in the menu's top line (warning). */
 export const MENU_QUOTE_MAX = 240;
-export const EXCERPT_MAX = 200;
-/** Post images over this on the long side get a warning. */
+/** Entry images over this on the long side get a warning. */
 export const IMAGE_MAX = 1000;
+/** The list row's excerpt, in characters: a little over 4 lines at desktop width; CSS clips it to 4. */
+export const EXCERPT_CHARS = 400;
+/** The hover preview's length, in words. */
+export const PREVIEW_WORDS = 120;
+/** A day page lists its ## headings under "On this day" from this many up. */
+export const TOPICS_MIN = 3;
 /**
  * Element ids the site already uses (journal.test.mjs keeps this in step with the
- * id="…" literals in src/). A post's slug is its row's id on /journal, so a post can't
- * be named after one of these: `main` is the skip link's target, `contact` the footer.
+ * id="…" literals in src/). A day page's heading ids skip these, so a "## Contact"
+ * can't take the footer's `contact` or a "## Main" the skip link's `main`.
  */
-export const RESERVED_IDS = ["main", "contact", "work", "about", "experience", "toolkit", "quotes", "quick-log-label"];
+export const RESERVED_IDS = ["main", "contact", "work", "about", "experience", "toolkit", "on-this-day", "quick-log-label"];
 /** Frontmatter fields; anything else (a typo like `sorce`) fails the build. */
-const FIELDS = ["title", "date", "excerpt", "quotes", "note"];
+const FIELDS = ["date", "title", "quotes", "note"];
 const QUOTE_FIELDS = ["text", "source", "lang"];
 const WORDS_PER_MINUTE = 200;
 
 export type Quote = { text: string; source?: string; lang?: string };
-type Base = { date: string; quotes: [Quote, Quote]; note?: string };
-export type QuoteDay = Base & { kind: "quote-day" };
-export type Post = Base & {
-  kind: "post";
-  slug: string;
+/** A `##` heading on a day page, linked from "On this day". */
+export type Topic = { id: string; text: string };
+/** One day: content/journal/YYYY-MM-DD.mdx, shown at /journal/YYYY-MM-DD. */
+export type Entry = {
+  date: string;
   title: string;
-  excerpt: string;
-  /** The Markdown body, frontmatter stripped. */
+  quotes: [Quote, Quote];
+  note?: string;
+  /** The Markdown body, frontmatter stripped; "" when the day has no writing. */
   body: string;
-  readingTime: number;
+  /** Minutes, only when there's a body. */
+  readingTime?: number;
+  /** Plain text of the body's paragraphs, cut at a word boundary: the list row's excerpt. */
+  excerpt: string;
+  /** The first PREVIEW_WORDS words of the same text: the hover preview. */
+  preview: string;
+  /** The body's ## headings, in order. */
+  topics: Topic[];
 };
-export type Entry = QuoteDay | Post;
 
 /** The menu's top line outside Tết (DESIGN.md "The menu"), decided on the server. */
 export type MenuTopLine = { quotes: Quote[]; href: string; day: string };
-/** What the menu needs from the Journal: the top line and post titles for search. */
-export type MenuJournal = { topLine: MenuTopLine | null; posts: { slug: string; title: string }[] };
+/** What the menu needs from the Journal: the top line and day titles for search. */
+export type MenuJournal = { topLine: MenuTopLine | null; days: { date: string; title: string }[] };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const SLUG = /^[a-z0-9-]+$/;
 const LANG = /^[a-z]{2,3}(-([a-z]{2}|\d{3}))?$/i;
 /** The same delimiters vfile-matter (compileMDX's frontmatter parser) uses. */
 const FRONTMATTER = /^---(?:\r?\n|\r)(?:[\s\S]*?(?:\r?\n|\r))?---(?:\r?\n|\r|$)/;
@@ -139,23 +150,67 @@ export const formatDayYear = (date: string) => DAY_YEAR.format(utc(date));
 /** "December 2026", from a date or a "YYYY-MM" month. */
 export const formatMonth = (dateOrMonth: string) => MONTH.format(utc(`${dateOrMonth.slice(0, 7)}-01`));
 
-/** Folded month label: "November 2026 · 3 posts · 27 quote days" (zero counts left out). */
-export function monthSummary(month: string, entries: readonly Entry[]): string {
-  const count = (n: number, one: string) => (n ? `${n} ${one}${n === 1 ? "" : "s"}` : null);
-  const posts = entries.filter((e) => e.kind === "post").length;
-  return [formatMonth(month), count(posts, "post"), count(entries.length - posts, "quote day")]
-    .filter(Boolean)
-    .join(" · ");
-}
+/** Folded month label: "November 2026 · 27 entries" ("1 entry"). */
+export const monthSummary = (month: string, entries: readonly Entry[]) =>
+  `${formatMonth(month)} · ${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
 
 /** "6 min read": body words ÷ 200, rounded up, minimum 1. */
 export const readingMinutes = (words: number) => Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 
 // The Markdown syntax tree (mdast), as much of it as the loader reads.
-type MdNode = { type: string; value?: string; alt?: string | null; url?: string; children?: MdNode[] };
+type MdNode = {
+  type: string;
+  value?: string;
+  alt?: string | null;
+  url?: string;
+  depth?: number;
+  children?: MdNode[];
+  data?: { hProperties?: Record<string, unknown> };
+};
+
+/** A node's text as a reader sees it: no URLs, image tags or emphasis markers. */
+const plainText = (node: MdNode): string =>
+  node.type === "text" || node.type === "inlineCode" ? (node.value ?? "") : (node.children ?? []).map(plainText).join("");
+
+/** "Đi chợ: notes & ideas" → "di-cho-notes-ideas". */
+export const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/đ/g, "d")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "section";
 
 /**
- * Walks a post's syntax tree: counts words in text, inline code and code blocks (so
+ * Remark plugin: gives each top-level ##/### heading an id from its text, unique on the
+ * page and never one of RESERVED_IDS (a repeat gets -2, -3…). The loader and the day
+ * page both run it, so "On this day" links and the rendered ids always agree.
+ */
+export function remarkHeadingIds() {
+  return (tree: MdNode) => {
+    const taken = new Set(RESERVED_IDS);
+    for (const node of tree.children ?? []) {
+      if (node.type !== "heading" || (node.depth !== 2 && node.depth !== 3)) continue;
+      const base = slugify(plainText(node));
+      let id = base;
+      for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+      taken.add(id);
+      node.data = { ...node.data, hProperties: { ...node.data?.hProperties, id } };
+    }
+  };
+}
+
+/** Cuts text to at most `max` characters at a word boundary (a single longer word stays whole). */
+export function cutAtWord(text: string, max: number): string {
+  if (length(text) <= max) return text;
+  const head = [...text].slice(0, max + 1).join("");
+  const end = head.search(/\s\S*$/);
+  return end > 0 ? head.slice(0, end) : text.split(/\s/)[0];
+}
+
+/**
+ * Walks an entry's syntax tree: counts words in text, inline code and code blocks (so
  * link URLs, image tags and heading markers aren't counted) and collects images.
  */
 function scan(tree: MdNode) {
@@ -198,7 +253,7 @@ function readQuotes(value: unknown, errors: string[], warnings: string[]): [Quot
 
 type Parsed = { entry?: Entry; errors: string[]; warnings: string[] };
 
-/** A post image's bytes by URL (the loader reads public/), or null if it's missing. */
+/** An entry image's bytes by URL (the loader reads public/), or null if it's missing. */
 type ReadImage = (url: string) => Uint8Array | null;
 
 async function parseEntry(name: string, source: string, readImage: ReadImage): Promise<Parsed> {
@@ -212,8 +267,9 @@ async function parseEntry(name: string, source: string, readImage: ReadImage): P
       source,
       options: {
         parseFrontmatter: true,
-        // Keeps the syntax tree for scan(); changes nothing.
-        mdxOptions: { remarkPlugins: [() => (t: MdNode) => void (tree = t)] },
+        // remarkHeadingIds sets the heading ids; the second plugin keeps the tree for
+        // scan() and "On this day". Neither changes what's checked.
+        mdxOptions: { remarkPlugins: [remarkHeadingIds, () => (t: MdNode) => void (tree = t)] },
       },
     });
     fm = compiled.frontmatter;
@@ -224,53 +280,59 @@ async function parseEntry(name: string, source: string, readImage: ReadImage): P
   const date = readDate(fm.date);
   errors.push(...unknownFields(fm, FIELDS, ""));
   if (!date) errors.push(`date must be a real YYYY-MM-DD date (got ${JSON.stringify(fm.date)})`);
+  else if (stem !== date) errors.push(`the filename must be the entry's date (${date}.mdx)`);
+  const title = optionalText(fm.title, "title", errors);
+  // (A non-text title already got "title must be text".)
+  if (!title && (fm.title == null || typeof fm.title === "string")) errors.push("title is required");
   const quotes = readQuotes(fm.quotes, errors, warnings);
   const note = optionalText(fm.note, "note", errors);
   if (note && /[\r\n]/.test(note)) errors.push("note must be one line");
-  const title = optionalText(fm.title, "title", errors);
-  const excerpt = optionalText(fm.excerpt, "excerpt", errors);
   const body = source.replace(FRONTMATTER, "").trim();
-  let words = 0;
 
-  if (title) {
-    if (!excerpt) errors.push("a post (it has a title) needs an excerpt");
-    else if (length(excerpt) > EXCERPT_MAX) warnings.push(`excerpt is over ${EXCERPT_MAX} characters`);
-    if (!body) errors.push("a post (it has a title) needs a body");
-    if (!SLUG.test(stem)) errors.push("a post's filename may only use lowercase letters, digits and hyphens");
-    if (DATE.test(stem)) errors.push("a post's filename can't be date-shaped (that's a quote day's)");
-    if (RESERVED_IDS.includes(stem)) errors.push(`a post can't be named "${stem}": the site already uses that id`);
-    const { images, ...counted } = scan(tree);
-    words = counted.words;
-    for (const img of images) {
-      if (!img.alt) errors.push(`image ${img.url} needs alt text`);
-      if (!img.url.startsWith(`/journal/${stem}/`) || img.url.includes("..")) errors.push(`image ${img.url} must live in /journal/${stem}/`);
-      else {
-        const bytes = readImage(img.url);
-        const size = bytes && imageSize(bytes);
-        if (!bytes) errors.push(`image ${img.url} isn't in public${img.url}`);
-        else if (!size) warnings.push(`couldn't read the size of ${img.url} to check the ${IMAGE_MAX}px limit`);
-        else if (Math.max(size.width, size.height) > IMAGE_MAX)
-          warnings.push(`image ${img.url} is ${size.width}×${size.height}; keep the long side at ${IMAGE_MAX}px or less`);
-      }
+  const { images, words } = scan(tree);
+  for (const img of images) {
+    if (!img.alt) errors.push(`image ${img.url} needs alt text`);
+    if (!img.url.startsWith(`/journal/${stem}/`) || img.url.includes("..")) errors.push(`image ${img.url} must live in /journal/${stem}/`);
+    else {
+      const bytes = readImage(img.url);
+      const size = bytes && imageSize(bytes);
+      if (!bytes) errors.push(`image ${img.url} isn't in public${img.url}`);
+      else if (!size) warnings.push(`couldn't read the size of ${img.url} to check the ${IMAGE_MAX}px limit`);
+      else if (Math.max(size.width, size.height) > IMAGE_MAX)
+        warnings.push(`image ${img.url} is ${size.width}×${size.height}; keep the long side at ${IMAGE_MAX}px or less`);
     }
-  } else {
-    if (excerpt) errors.push("a quote day (no title) can't have an excerpt");
-    if (body) errors.push("a quote day (no title) can't have a body; add a title to make it a post");
-    if (date && stem !== date) errors.push(`a quote day's filename must be its date (${date}.mdx)`);
   }
-  if (errors.length || !date || !quotes) return { errors, warnings };
+  if (errors.length || !date || !title || !quotes) return { errors, warnings };
 
-  const base = { date, quotes, ...(note && { note }) };
-  const entry: Entry = title
-    ? { kind: "post", slug: stem, title, excerpt: excerpt!, body, readingTime: readingMinutes(words), ...base }
-    : { kind: "quote-day", ...base };
+  // Excerpt and preview: the top-level paragraphs only (no headings, lists, code or
+  // quotes), as plain text with whitespace collapsed.
+  const prose = (tree.children ?? [])
+    .filter((n) => n.type === "paragraph")
+    .map(plainText)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const entry: Entry = {
+    date,
+    title,
+    quotes,
+    ...(note && { note }),
+    body,
+    ...(body && { readingTime: readingMinutes(words) }),
+    excerpt: cutAtWord(prose, EXCERPT_CHARS),
+    preview: prose.split(" ").slice(0, PREVIEW_WORDS).join(" "),
+    topics: (tree.children ?? []).flatMap((n) =>
+      n.type === "heading" && n.depth === 2 ? [{ id: String(n.data?.hProperties?.id), text: plainText(n) }] : [],
+    ),
+  };
   return { entry, errors, warnings };
 }
 
 /**
  * Validates every entry; throws one error listing every broken rule. Entries come back
- * newest first, with warnings ("file: message") for the caller to print.
- * `readImage` gives a post image's bytes from public/ (the loader passes fs).
+ * newest first, with warnings ("file: message") for the caller to print. Filenames are
+ * dates, so there's one entry per date.
+ * `readImage` gives an entry image's bytes from public/ (the loader passes fs).
  */
 export async function parseEntries(
   files: readonly { name: string; source: string }[],
@@ -281,16 +343,14 @@ export async function parseEntries(
   );
   const errors = parsed.flatMap((p) => p.errors.map((e) => `${p.name}: ${e}`));
   const warnings = parsed.flatMap((p) => p.warnings.map((w) => `${p.name}: ${w}`));
-
-  const byDate = new Map<string, string[]>();
-  for (const p of parsed) if (p.entry) byDate.set(p.entry.date, [...(byDate.get(p.entry.date) ?? []), p.name]);
-  for (const [date, names] of byDate)
-    if (names.length > 1) errors.push(`${names.join(" and ")}: two entries for ${date}; one entry per date`);
-
   if (errors.length) throw new Error(`Journal: ${errors.length} problem(s)\n  ${errors.join("\n  ")}`);
   const entries = parsed.flatMap((p) => (p.entry ? [p.entry] : [])).sort((a, b) => b.date.localeCompare(a.date));
   return { entries, warnings };
 }
+
+/** The day page's "On this day" list: the ## topics, or none under TOPICS_MIN. */
+export const onThisDay = (entry: Pick<Entry, "topics">): Topic[] =>
+  entry.topics.length >= TOPICS_MIN ? entry.topics : [];
 
 /** The newest entry's quotes that fit the menu (≤ 240 characters), or null if none do. */
 export function menuTopLine(entries: readonly Entry[]): MenuTopLine | null {
@@ -298,8 +358,7 @@ export function menuTopLine(entries: readonly Entry[]): MenuTopLine | null {
   if (!newest) return null;
   const quotes = newest.quotes.filter((q) => length(q.text) <= MENU_QUOTE_MAX);
   if (!quotes.length) return null;
-  const href = newest.kind === "post" ? `/journal/${newest.slug}` : `/journal#${newest.date}`;
-  return { quotes, href, day: formatDay(newest.date) };
+  return { quotes, href: `/journal/${newest.date}`, day: formatDay(newest.date) };
 }
 
 const printed = new Set<string>();
@@ -343,10 +402,7 @@ export async function menuJournal(): Promise<MenuJournal> {
     // error, and the build still fails on it.
     if (process.env.NODE_ENV !== "development") throw e;
     console.error(e);
-    return { topLine: null, posts: [] };
+    return { topLine: null, days: [] };
   }
-  return {
-    topLine: menuTopLine(entries),
-    posts: entries.flatMap((e) => (e.kind === "post" ? [{ slug: e.slug, title: e.title }] : [])),
-  };
+  return { topLine: menuTopLine(entries), days: entries.map(({ date, title }) => ({ date, title })) };
 }

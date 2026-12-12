@@ -97,7 +97,13 @@ export const JOURNAL = {
   read: "Read",
   source: (source: string) => `— ${source}`,
   back: "Journal",
+  /** The day page's quotes section, for screen readers: "Quotes from Dec 3, 2026". */
   quotesFrom: (dayYear: string) => `Quotes from ${dayYear}`,
+  /** The day page's visible quotes label (uppercased by CSS). */
+  quotes: "Quotes",
+  onThisDay: "On this day",
+  /** The last line of the "Read →" hover preview. */
+  previewMore: "Click to read the whole day",
   older: "Older",
   newer: "Newer",
   all: "All entries",
