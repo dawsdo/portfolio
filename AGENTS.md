@@ -17,7 +17,7 @@ npm run build      # production build
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint (flat config, eslint-config-next)
 npm test           # node:test unit tests (src/**/*.test.mjs; Node strips TS types on import, so tested modules use relative imports, not @/)
-npm run quote      # create today's Journal quote day, content/journal/YYYY-MM-DD.mdx (refuses if today has an entry)
+npm run quote      # create today's Journal entry, content/journal/YYYY-MM-DD.mdx (refuses if today has an entry)
 pre-commit run --all-files   # gitleaks + hygiene + tsc + eslint
 ```
 
@@ -34,12 +34,16 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
   reads `content/journal/*.mdx` (never `drafts/`), parses frontmatter with
   next-mdx-remote's `compileMDX`, fails the build on any broken rule and prints the
   warnings. `parseEntries()` is pure and unit-tested (`journal.test.mjs`);
-  `loadJournal()` adds the filesystem (cached per build, re-read in dev). Routes:
+  `loadJournal()` adds the filesystem (cached per build, re-read in dev). One entry
+  per date, filename = date; the loader also computes each entry's excerpt, hover
+  preview and `##` topics at build time. `remarkHeadingIds` (journal.ts) gives headings
+  their ids and runs in both the loader and the day page, so they always agree. Routes:
   `src/app/journal/page.tsx` (list; older months fold into `<details>`, and
-  `OpenHashTarget.tsx` opens the one a `#hash` points into) and
-  `src/app/journal/[slug]/page.tsx` (posts only; MDX components shared with case
-  studies via `src/components/mdx.tsx`). The root layout passes `menuJournal()` to the
-  menu: the top line quote and post titles for search. No folder or no entries is fine.
+  `OpenHashTarget.tsx` opens the one a `#hash` points into; `ReadPreview.tsx` is the
+  "Read →" hover card) and `src/app/journal/[date]/page.tsx` (every day; MDX components
+  shared with case studies via `src/components/mdx.tsx`, which adds the heading "#"
+  anchors for entries). The root layout passes `menuJournal()` to the menu: the top
+  line quote and day titles for search. No folder or no entries is fine.
   `scripts/quote.mjs` backs `npm run quote`.
 - `src/components/Menu.tsx` — the menu (DESIGN.md "The menu"), mounted once in
   `layout.tsx` so ⌘K / Ctrl+K works on every page. Native modal `<dialog>`
@@ -92,6 +96,7 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
 
 | Pri | Item |
 |-----|------|
-| P1 | Root `metadataBase` + OpenGraph/Twitter metadata in layout.tsx (needs production domain). When it lands, also build the Journal's `/journal/feed.xml` (RSS, posts only) and `sitemap.ts` (`/journal` + each post), specced in DESIGN.md "Journal" — not before |
+| P1 | Root `metadataBase` + OpenGraph/Twitter metadata in layout.tsx (needs production domain). When it lands, also build the Journal's `/journal/feed.xml` (RSS, every day) and `sitemap.ts` (`/journal` + each day), specced in DESIGN.md "Journal" — not before |
 | P2 | Content-Security-Policy-Report-Only experiment |
 | P2 | Optional CI (typecheck + lint + build) |
+| P2 | Prompt 9 polish: hover "#" anchors on case-study headings (the Journal's are in `src/components/mdx.tsx`: reuse `anchored()` and `remarkHeadingIds`) |
