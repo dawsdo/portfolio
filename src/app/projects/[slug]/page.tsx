@@ -1,5 +1,3 @@
-import fs from "fs";
-import path from "path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -9,53 +7,8 @@ import Footer from "@/components/Footer";
 import { PROJECT_SLUGS } from "@/data/projects";
 import { CASE_STUDY_COLUMN, CHIP, NewTabHint, TEXT_LINK } from "@/components/ui";
 import { mdxComponents } from "@/components/mdx";
+import { loadCaseStudy } from "@/lib/case-study";
 import { remarkHeadingIds } from "@/lib/journal";
-
-type ProjectMeta = {
-  slug: string;
-  title: string;
-  dates: string;
-  context: string;
-  tags: string[];
-  metrics: string;
-  description: string;
-  status: "published" | "stub";
-  repo?: string;
-};
-
-function isValidMeta(value: unknown): value is ProjectMeta {
-  if (!value || typeof value !== "object") return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.slug === "string" &&
-    typeof v.title === "string" &&
-    typeof v.dates === "string" &&
-    typeof v.context === "string" &&
-    Array.isArray(v.tags) &&
-    typeof v.metrics === "string" &&
-    typeof v.description === "string" &&
-    (v.status === "published" || v.status === "stub") &&
-    (v.repo === undefined || typeof v.repo === "string")
-  );
-}
-
-function getMeta(slug: string): ProjectMeta | null {
-  try {
-    const filePath = path.join(process.cwd(), "content", "projects", `${slug}.json`);
-    const parsed: unknown = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-    return isValidMeta(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function getMDXSource(slug: string): string | null {
-  try {
-    return fs.readFileSync(path.join(process.cwd(), "content", "projects", `${slug}.mdx`), "utf-8");
-  } catch {
-    return null;
-  }
-}
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -70,7 +23,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const meta = getMeta(slug);
+  const meta = loadCaseStudy(slug, PROJECT_SLUGS)?.meta;
   if (!meta) return {};
   return {
     title: `${meta.title} — Dawson Do`,
@@ -84,10 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const meta = getMeta(slug);
-  const source = getMDXSource(slug);
+  const study = loadCaseStudy(slug, PROJECT_SLUGS);
   // A listed slug missing its .json or .mdx is the site's 404, not an empty page.
-  if (!meta || !source) return notFound();
+  if (!study) return notFound();
+  const { meta, source } = study;
 
   // One ~65ch column (measured at the 18px body size) holds the header, the article
   // and the nav, so everything lines up. 32px side padding per DESIGN.md "Layout".
