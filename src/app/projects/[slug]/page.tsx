@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import { PROJECT_SLUGS } from "@/data/projects";
 import { CHIP, NewTabHint, TEXT_LINK } from "@/components/ui";
 import { mdxComponents } from "@/components/mdx";
+import { remarkHeadingIds } from "@/lib/journal";
 
 type ProjectMeta = {
   slug: string;
@@ -117,7 +118,15 @@ export default async function ProjectPage({ params }: Props) {
         </header>
 
         <article className="case-study mt-10">
-          {source ? <MDXRemote source={source} components={mdxComponents} /> : <p>Content not found.</p>}
+          {source ? (
+            <MDXRemote
+              source={source}
+              components={mdxComponents}
+              options={{ mdxOptions: { remarkPlugins: [remarkHeadingIds] } }}
+            />
+          ) : (
+            <p>Content not found.</p>
+          )}
         </article>
 
         <CaseStudyNav currentSlug={slug} />

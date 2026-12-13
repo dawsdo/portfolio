@@ -20,15 +20,10 @@ const markPlaceholders = (children: ReactNode) =>
       : child,
   );
 
-export const mdxComponents = {
-  p: ({ children }: { children?: ReactNode }) => <p>{markPlaceholders(children)}</p>,
-  li: ({ children }: { children?: ReactNode }) => <li>{markPlaceholders(children)}</li>,
-};
-
 /**
  * A heading with its id (remarkHeadingIds) and a "#" link to it that shows on hover.
  * The "#" is a mouse convenience, so it's hidden from screen readers and skipped by
- * Tab; "On this day" is the keyboard-reachable way to the same anchors.
+ * Tab; on Journal days "On this day" is the keyboard-reachable way to the same anchors.
  */
 const anchored = (Tag: "h2" | "h3") =>
   function Heading({ id, children }: ComponentProps<"h2">) {
@@ -44,14 +39,17 @@ const anchored = (Tag: "h2" | "h3") =>
     );
   };
 
-/**
- * Journal entries add: heading anchors, "↗" on external links (same tab), lazy images
- * (DESIGN.md "Journal").
- */
-export const postComponents = {
-  ...mdxComponents,
+/** Case studies and Journal entries: placeholder notes, heading "#" anchors. */
+export const mdxComponents = {
+  p: ({ children }: { children?: ReactNode }) => <p>{markPlaceholders(children)}</p>,
+  li: ({ children }: { children?: ReactNode }) => <li>{markPlaceholders(children)}</li>,
   h2: anchored("h2"),
   h3: anchored("h3"),
+};
+
+/** Journal entries add: "↗" on external links (same tab), lazy images (DESIGN.md "Journal"). */
+export const postComponents = {
+  ...mdxComponents,
   a: ({ href = "", children }: ComponentProps<"a">) => (
     <a href={href}>
       {children}

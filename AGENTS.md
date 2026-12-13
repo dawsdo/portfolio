@@ -45,9 +45,9 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
   `src/app/journal/page.tsx` (list; older months fold into `<details>`, and
   `OpenHashTarget.tsx` opens the one a `#hash` points into; `ReadPreview.tsx` is the
   "Read →" hover card) and `src/app/journal/[date]/page.tsx` (every day; MDX components
-  shared with case studies via `src/components/mdx.tsx`, which adds the heading "#"
-  anchors for entries). The root layout passes `menuJournal()` to the menu: the top
-  line quote and day titles for search. No folder or no entries is fine.
+  shared with case studies via `src/components/mdx.tsx`, heading "#" anchors included;
+  case studies run `remarkHeadingIds` too). The root layout passes `menuJournal()` to
+  the menu: the top line quote and day titles for search. No folder or no entries is fine.
   `scripts/quote.mjs` backs `npm run quote`.
 - `src/components/Menu.tsx` — the menu (DESIGN.md "The menu"), mounted once in
   `layout.tsx` so ⌘K / Ctrl+K works on every page. Native modal `<dialog>`
@@ -103,4 +103,3 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
 | P1 | Root `metadataBase` + OpenGraph/Twitter metadata in layout.tsx (needs production domain). When it lands, also build the Journal's `/journal/feed.xml` (RSS, every day) and `sitemap.ts` (`/journal` + each day), specced in DESIGN.md "Journal" — not before |
 | P2 | Content-Security-Policy-Report-Only experiment |
 | P2 | Optional CI (typecheck + lint + build) |
-| P2 | Prompt 9 polish: hover "#" anchors on case-study headings (the Journal's are in `src/components/mdx.tsx`: reuse `anchored()` and `remarkHeadingIds`) |

@@ -601,14 +601,15 @@ html:has(.menu-panel[open]) {
   font-size: 1.1875rem;
   line-height: 1.7;
 }
-/* Heading anchors (mdx.tsx): a muted "#" after the heading, shown on hover. */
-.journal-post .heading-anchor {
+/* Heading anchors (mdx.tsx), case studies and Journal days: a muted "#" after the
+   heading, shown on hover. */
+.case-study .heading-anchor {
   margin-left: 0.3em;
   color: var(--color-muted);
   text-decoration: none;
   opacity: 0;
 }
-.journal-post :is(h2, h3):hover .heading-anchor {
+.case-study :is(h2, h3):hover .heading-anchor {
   opacity: 1;
 }
 

@@ -185,7 +185,8 @@ export const slugify = (text: string) =>
 /**
  * Remark plugin: gives each top-level ##/### heading an id from its text, unique on the
  * page and never one of RESERVED_IDS (a repeat gets -2, -3…). The loader and the day
- * page both run it, so "On this day" links and the rendered ids always agree.
+ * page both run it, so "On this day" links and the rendered ids always agree. Case
+ * studies run it too, for their heading "#" anchors.
  */
 export function remarkHeadingIds() {
   return (tree: MdNode) => {
