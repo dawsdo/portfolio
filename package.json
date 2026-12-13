@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.mjs\"",
-    "quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/quote.mjs"
+    "quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/quote.mjs",
+    "smoke": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/smoke.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",
