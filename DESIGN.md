@@ -44,7 +44,7 @@ No other colors in UI chrome. No gradients, no glows, no colored shadows. The on
 ## Routes
 
 - `/` single-page home (all sections above).
-- `/projects/[slug]` case studies (existing MDX, restyled). Their `##`/`###` headings get the same anchor ids and hover "#" links as Journal days (see "Journal" › Writing).
+- `/projects/[slug]` case studies (existing MDX, restyled). Their `##`/`###` headings get the same anchor ids and hover "#" links as Journal days (see "Journal" › Writing). Only the slugs in `src/data/projects.ts` exist: any other slug, or a listed one missing its `.json` or `.mdx`, is the 404, as is a Journal date with no entry.
 - `/journal` list (every entry), `/journal/YYYY-MM-DD` one page per entry. Built at launch, once `metadataBase` has the real domain: `/journal/feed.xml` and `sitemap.ts` (see "Journal").
 - Old `/about`, `/projects`, `/experience`, `/contact` permanently redirect to `/#about`, `/#work`, `/#experience`, `/#contact` (next.config redirects) so old links keep working.
 - `not-found.tsx`: keep the terminal 404, restyled in paper and ink (mono, no traffic-light colors).

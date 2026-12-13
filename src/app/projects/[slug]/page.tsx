@@ -61,6 +61,9 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
+// Only the slugs in projects.ts; any other is a 404 (like the Journal's dates).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return PROJECT_SLUGS.map((slug) => ({ slug }));
 }
@@ -82,9 +85,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const meta = getMeta(slug);
-  if (!meta) return notFound();
-
   const source = getMDXSource(slug);
+  // A listed slug missing its .json or .mdx is the site's 404, not an empty page.
+  if (!meta || !source) return notFound();
 
   // One ~65ch column (measured at the 18px body size) holds the header, the article
   // and the nav, so everything lines up. 32px side padding per DESIGN.md "Layout".
@@ -118,15 +121,11 @@ export default async function ProjectPage({ params }: Props) {
         </header>
 
         <article className="case-study mt-10">
-          {source ? (
-            <MDXRemote
-              source={source}
-              components={mdxComponents}
-              options={{ mdxOptions: { remarkPlugins: [remarkHeadingIds] } }}
-            />
-          ) : (
-            <p>Content not found.</p>
-          )}
+          <MDXRemote
+            source={source}
+            components={mdxComponents}
+            options={{ mdxOptions: { remarkPlugins: [remarkHeadingIds] } }}
+          />
         </article>
 
         <CaseStudyNav currentSlug={slug} />

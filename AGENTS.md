@@ -68,7 +68,8 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
   CONTENT.md, the source of the short copy. Add new facts to CONTENT.md first, then
   mirror them here; never inline them in components. `projects.ts` holds the
   case-study slug list/order; adding a project means adding its slug there
-  plus `content/projects/<slug>.json` + `.mdx`.
+  plus `content/projects/<slug>.json` + `.mdx`. The route has `dynamicParams = false`:
+  an unlisted slug, or a listed one missing either file, is the 404.
 - `Footer` takes the page's column class (`CASE_STUDY_COLUMN` / `JOURNAL_DAY_COLUMN`
   in `ui.tsx`, default 880px), the same one the page's `<main>` uses, so they line up.
 - `content/projects/*.json` + `.mdx` — project card data and case-study content.
