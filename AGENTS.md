@@ -69,6 +69,8 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
   mirror them here; never inline them in components. `projects.ts` holds the
   case-study slug list/order; adding a project means adding its slug there
   plus `content/projects/<slug>.json` + `.mdx`.
+- `Footer` takes the page's column class (`CASE_STUDY_COLUMN` / `JOURNAL_DAY_COLUMN`
+  in `ui.tsx`, default 880px), the same one the page's `<main>` uses, so they line up.
 - `content/projects/*.json` + `.mdx` — project card data and case-study content.
 - `next.config.ts` — security headers (HSTS, X-Frame-Options DENY, nosniff,
   Referrer-Policy, Permissions-Policy). No CSP by design: Next inline scripts +

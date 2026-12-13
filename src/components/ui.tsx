@@ -5,6 +5,14 @@ import type { ReactNode } from "react";
 /** One home section: single 880px column, 32px side padding, 88px bottom padding. */
 export const SECTION = "mx-auto max-w-[880px] px-8 pb-[88px]";
 
+/**
+ * Narrower reading columns (max-width includes the 32px side padding). Each page's
+ * <main> and its <Footer column> share one, so the footer lines up with the page.
+ * The case study's 65ch is measured at its 18px body size, hence text-lg.
+ */
+export const CASE_STUDY_COLUMN = "max-w-[calc(65ch_+_4rem)] text-lg";
+export const JOURNAL_DAY_COLUMN = "max-w-[calc(680px_+_4rem)]";
+
 /** Standalone mono link with a 44px touch target. */
 export const TEXT_LINK =
   "inline-flex min-h-11 items-center font-mono text-[0.8125rem] text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-ink";

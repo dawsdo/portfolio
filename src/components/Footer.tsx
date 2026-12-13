@@ -7,9 +7,10 @@ const LINKS = [
   { label: "Résumé", href: RESUME_HREF },
 ];
 
-export default function Footer() {
+/** `column`: the page's max-width class (ui.tsx), so the footer matches its column. */
+export default function Footer({ column = "max-w-[880px]" }: { column?: string }) {
   return (
-    <footer id="contact" className="mx-auto max-w-[880px] px-8 pb-16">
+    <footer id="contact" className={`mx-auto ${column} px-8 pb-16`}>
       <div className="border-t border-rule pt-10">
         <p className="text-xl text-ink">
           Say hello:{" "}

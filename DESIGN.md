@@ -108,7 +108,7 @@ Pills: mono 12px, 1px rule, radius 999px, padding 6px 12px. Static (no marquee).
 Mono section labels ("01 · Selected work" …) and nav links decode: random glyphs settle left-to-right into the real text over ~650ms. Section labels decode once when they first scroll into view; nav links on hover. The real text is always in the accessible name (`aria-label` on the element, glyph text `aria-hidden`). Monospace only, never body text or headings. Off with reduced motion.
 
 ### Footer
-Rule on top. "Say hello: email" (20px), GitHub / LinkedIn / Résumé links (mono 13px), "Built by hand with Next.js · © year Dawson Do".
+Rule on top. "Say hello: email" (20px), GitHub / LinkedIn / Résumé links (mono 13px), "Built by hand with Next.js · © year Dawson Do". Its content width matches the page column above it: 880px on the home page and `/journal`, the reading column on case studies and Journal days.
 **Later phase — Listening line:** three small ink equalizer bars + grayscale album art (color on hover) + "Listening to [song] · [artist]" (mono 13px). Clicking opens a "Liner notes" paper card with the last 5 tracks. Data from a cached server route reading Spotify; hidden entirely when nothing recent.
 
 ### Journal

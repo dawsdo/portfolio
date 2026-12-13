@@ -5,7 +5,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import Footer from "@/components/Footer";
 import { JournalQuote } from "@/components/JournalQuote";
 import { postComponents } from "@/components/mdx";
-import { TEXT_LINK } from "@/components/ui";
+import { JOURNAL_DAY_COLUMN, TEXT_LINK } from "@/components/ui";
 import { JOURNAL } from "@/data/profile";
 import { formatDayYear, loadJournal, onThisDay, remarkHeadingIds } from "@/lib/journal";
 
@@ -50,7 +50,7 @@ export default async function JournalDayPage({ params }: Props) {
   // DESIGN.md "Journal" › /journal/YYYY-MM-DD: a ~680px reading column, 32px side padding.
   return (
     <>
-      <main id="main" className="mx-auto max-w-[calc(680px_+_4rem)] px-8 pb-[88px] pt-16">
+      <main id="main" className={`mx-auto ${JOURNAL_DAY_COLUMN} px-8 pb-[88px] pt-16`}>
         <Link href={`/journal#${entry.date}`} className={TEXT_LINK}>
           <span aria-hidden="true">←&nbsp;</span>
           {JOURNAL.back}
@@ -151,7 +151,7 @@ export default async function JournalDayPage({ params }: Props) {
           )}
         </nav>
       </main>
-      <Footer />
+      <Footer column={JOURNAL_DAY_COLUMN} />
     </>
   );
 }

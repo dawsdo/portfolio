@@ -7,7 +7,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { CaseStudyNav } from "@/components/CaseStudyNav";
 import Footer from "@/components/Footer";
 import { PROJECT_SLUGS } from "@/data/projects";
-import { CHIP, NewTabHint, TEXT_LINK } from "@/components/ui";
+import { CASE_STUDY_COLUMN, CHIP, NewTabHint, TEXT_LINK } from "@/components/ui";
 import { mdxComponents } from "@/components/mdx";
 import { remarkHeadingIds } from "@/lib/journal";
 
@@ -90,7 +90,7 @@ export default async function ProjectPage({ params }: Props) {
   // and the nav, so everything lines up. 32px side padding per DESIGN.md "Layout".
   return (
     <>
-      <main id="main" className="mx-auto max-w-[calc(65ch_+_4rem)] px-8 pb-[88px] pt-16 text-lg">
+      <main id="main" className={`mx-auto ${CASE_STUDY_COLUMN} px-8 pb-[88px] pt-16`}>
         <Link href="/#work" className={TEXT_LINK}>
           <span aria-hidden="true">←&nbsp;</span>Back to all work
         </Link>
@@ -131,7 +131,7 @@ export default async function ProjectPage({ params }: Props) {
 
         <CaseStudyNav currentSlug={slug} />
       </main>
-      <Footer />
+      <Footer column={CASE_STUDY_COLUMN} />
     </>
   );
 }
