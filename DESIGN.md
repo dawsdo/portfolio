@@ -167,7 +167,8 @@ One kind of entry, one per date, each carrying the day's two quotes (fields and 
 
 ## Performance
 
-- Lion paintings: WebP with alpha, ≤ 300KB each, `loading="eager"` for the red one only, plus `red-open.webp`, which is also loaded eagerly so the first bite doesn't flicker.
+- Lion paintings: WebP with alpha, ≤ 300KB each, `loading="eager"` for the red one only, plus `red-open.webp`, which is also loaded eagerly so the first bite doesn't flicker. The red one is the home page's LCP element, so it also gets `fetchPriority="high"` (Next 16 deprecates `priority`); nothing else does.
+- Menu envelope: `loading="eager"`, since it's the LCP element on sparse pages (the 404) and always above the fold where it shows. Its `sizes` is 1px wherever the trigger media query hides it (phones, touch tablets, narrow windows), so those fetch a tiny file instead of the full one; with JavaScript off it's hidden on wide screens too but still fetches the full one.
 - Photos: ≤ 1000px long side, `loading="lazy"`.
 - No WebGL/Three.js on the home page. Lighthouse performance ≥ 90 on mobile.
 

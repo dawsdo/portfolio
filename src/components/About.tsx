@@ -32,10 +32,12 @@ export default function About() {
           <div className="mt-8 flex items-center gap-4 border-t border-rule pt-6">
             <Image
               src="/lions/red.webp"
-              width={849}
-              height={1100}
+              // Rendered size, so next/image emits 1x/2x URLs. With `sizes` its src would
+              // equal the hero red lion's, and Next's dev LCP check (keyed by src) could
+              // mistake that eager hero for this lazy thumbnail.
+              width={48}
+              height={62}
               alt=""
-              sizes="48px"
               className="earned-color h-auto w-12 shrink-0"
             />
             <p className="text-[0.9375rem] leading-[1.5] text-ink-2">{LION_LINE}</p>

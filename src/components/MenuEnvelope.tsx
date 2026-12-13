@@ -108,7 +108,19 @@ export default function MenuEnvelope({ tet, onOpen }: { tet: boolean; onOpen: (f
         className="menu-envelope group flex w-full cursor-pointer flex-col items-center"
       >
         <Swing string={40} nudge={SWING.nudge}>
-          <Image src="/performance/envelope.webp" width={238} height={600} alt="" sizes="64px" className="h-auto w-16" />
+          {/* Eager: it's the LCP element on sparse pages (the 404), and as fixed chrome
+              it's always above the fold where it shows. Eager images download even
+              when hidden, so `sizes` asks for the smallest file (32px) wherever .menu-hang is
+              display:none (same media query as globals.css; keep them in step). */}
+          <Image
+            src="/performance/envelope.webp"
+            width={238}
+            height={600}
+            alt=""
+            sizes="(hover: hover) and (pointer: fine) and (min-width: 1100px) 64px, 1px"
+            loading="eager"
+            className="h-auto w-16"
+          />
         </Swing>
         {/* Two centred lines, 6px under the envelope. The shortcut line is reserved
             (1lh) before it's filled in, so adding it after mount shifts nothing. */}

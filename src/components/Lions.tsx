@@ -222,6 +222,9 @@ export default function Lions() {
                         alt=""
                         sizes={lion.color === "red" ? "(max-width: 784px) 40vw, 288px" : "(max-width: 784px) 33vw, 238px"}
                         loading={lion.color === "red" ? "eager" : "lazy"}
+                        // Red is the home page's LCP element at every width (Next 16:
+                        // fetchPriority, not the deprecated `priority`).
+                        fetchPriority={lion.color === "red" ? "high" : undefined}
                         className={`lion-img h-auto w-full ${"open" in lion ? "lion-shut" : ""}`}
                       />
                       {"open" in lion && (
