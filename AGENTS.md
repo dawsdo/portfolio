@@ -22,6 +22,7 @@ npm run typecheck  # tsc --noEmit
 npm run lint       # eslint (flat config, eslint-config-next)
 npm test           # node:test unit tests (src/**/*.test.mjs; Node strips TS types on import, so tested modules use relative imports, not @/)
 npm run quote      # create today's Journal entry, content/journal/YYYY-MM-DD.mdx (refuses if today has an entry)
+npm run smoke      # after `npm run build`: starts `next start`, checks /, /journal, the newest day, each case study (200) and a missing slug (404). Not in CI yet
 pre-commit run --all-files   # gitleaks + hygiene + tsc + eslint
 ```
 
@@ -69,7 +70,9 @@ targeted, commented rule exceptions are acceptable for deliberate patterns.
   mirror them here; never inline them in components. `projects.ts` holds the
   case-study slug list/order; adding a project means adding its slug there
   plus `content/projects/<slug>.json` + `.mdx`. The route has `dynamicParams = false`:
-  an unlisted slug, or a listed one missing either file, is the 404.
+  an unlisted slug, or a listed one missing either file, is the 404. The loader is
+  `src/lib/case-study.ts` (`loadCaseStudy(slug, PROJECT_SLUGS)`, null → `notFound()`;
+  tested in `case-study.test.mjs`, which also checks every listed slug loads).
 - `Footer` takes the page's column class (`CASE_STUDY_COLUMN` / `JOURNAL_DAY_COLUMN`
   in `ui.tsx`, default 880px), the same one the page's `<main>` uses, so they line up.
 - `content/projects/*.json` + `.mdx` — project card data and case-study content.
